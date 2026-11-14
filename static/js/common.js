@@ -1,4 +1,5 @@
-const DATA_REFRESH_INTERVAL_SEC = 10;
+const CONNECTION_CHECK_INTERVAL_SEC = 1;
+const CONNECTION_CHECK_TIMEOUT_SEC = 3;
 const THEME_STORAGE_KEY = "PBL:theme";
 
 document.addEventListener("alpine:init", () => {
@@ -19,31 +20,26 @@ document.addEventListener("alpine:init", () => {
     },
   });
 
-  Alpine.store("health", {
-    revision: 0,
-    connected: false,
+  Alpine.store("polling", {
+    isConnected: false,
+    tasks: {},
 
     init() {
-      this.start();
+      this.startConnectionMonitoring();
     },
 
-    start() {
-      const refresh = async () => {
-        await this.check();
-
-        if (this.connected) {
-          this.revision++;
-        }
-
-        setTimeout(refresh, DATA_REFRESH_INTERVAL_SEC * 1000);
+    startConnectionMonitoring() {
+      const poll = async () => {
+        await this.checkConnection();
+        setTimeout(poll, CONNECTION_CHECK_INTERVAL_SEC * 1000);
       };
 
-      refresh();
+      poll();
     },
 
-    async check() {
+    async checkConnection() {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3000);
+      const timeout = setTimeout(() => controller.abort(), CONNECTION_CHECK_TIMEOUT_SEC * 1000);
 
       try {
         const res = await fetch("/api/health", {
@@ -55,11 +51,76 @@ document.addEventListener("alpine:init", () => {
           throw new Error();
         }
 
-        this.connected = true;
+        const wasConnected = this.isConnected;
+        this.isConnected = true;
+
+        if (!wasConnected) {
+          this.executeAll();
+        }
       } catch {
-        this.connected = false;
+        this.isConnected = false;
       } finally {
         clearTimeout(timeout);
+      }
+    },
+
+    register(id, callback, intervalSec) {
+      const existing = this.tasks[id];
+
+      if (existing) {
+        clearInterval(existing.timerId);
+
+        existing.callback = callback;
+        existing.intervalSec = intervalSec;
+        existing.timerId = setInterval(() => this.execute(existing), intervalSec);
+
+        return;
+      }
+
+      const task = {
+        callback,
+        intervalSec,
+        timerId: null,
+        running: false,
+      };
+
+      task.timerId = setInterval(() => this.execute(task), intervalSec * 1000);
+
+      this.tasks[id] = task;
+
+      if (this.isConnected) {
+        this.execute(task);
+      }
+    },
+
+    unregister(id) {
+      const task = this.tasks[id];
+
+      if (!task) {
+        return;
+      }
+
+      clearInterval(task.timerId);
+      delete this.tasks[id];
+    },
+
+    async execute(task) {
+      if (!this.isConnected || task.running) {
+        return;
+      }
+
+      task.running = true;
+
+      try {
+        await task.callback();
+      } finally {
+        task.running = false;
+      }
+    },
+
+    executeAll() {
+      for (const task of Object.values(this.tasks)) {
+        this.execute(task);
       }
     },
   });

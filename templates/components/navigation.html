@@ -10,11 +10,11 @@
     </button>
     {% include "components/title.html" %}
     <div class="site-header__spacer"></div>
-    <div class="site-header__health" x-bind:class="{ 'connected': $store.health.connected }">
-      <template x-if="!$store.health.connected">
+    <div class="site-header__health" x-bind:class="{ 'connected': $store.polling.isConnected }">
+      <template x-if="!$store.polling.isConnected">
         <span>未接続</span>
       </template>
-      <template x-if="$store.health.connected">
+      <template x-if="$store.polling.isConnected">
         <span>接続済み</span>
       </template>
     </div>

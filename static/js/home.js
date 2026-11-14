@@ -5,7 +5,7 @@ document.addEventListener("alpine:init", () => {
     capturedAt: null,
 
     init() {
-      this.$watch("$store.health.revision", () => this.updatePlantImage());
+      this.$store.polling.register("plantImage", () => this.updatePlantImage(), 10); // TODO 画像取得間隔の定数化
     },
 
     async updatePlantImage() {
@@ -57,7 +57,13 @@ document.addEventListener("alpine:init", () => {
     measuredAt: null,
 
     init() {
-      this.$watch("$store.health.revision", () => this.updateSensorValues());
+      this.$watch(
+        () => this.$store.settings.revision,
+        () => {
+          const sensingIntervalSec = this.$store.settings.getById("sys", "sensing_interval_sec");
+          this.$store.polling.register("sensorValues", () => this.updateSensorValues(), sensingIntervalSec.value);
+        },
+      );
     },
 
     async updateSensorValues() {
@@ -107,13 +113,17 @@ document.addEventListener("alpine:init", () => {
 
       this.showCount = Math.max(6, parseInt(listHeight / (gap + itemHeight)) + 1);
 
-      this.$watch("$store.health.revision", () => {
-        if (this.histories.length === 0) {
-          this.getWateringHistory();
-        } else {
-          this.getNewWateringHistory();
-        }
-      });
+      this.$store.polling.register(
+        "wateringHistory",
+        () => {
+          if (this.histories.length === 0) {
+            this.getWateringHistory();
+          } else {
+            this.getNewWateringHistory();
+          }
+        },
+        10,
+      ); // TODO センサ―取得間隔を定数化
     },
 
     async getWateringHistory() {

@@ -33,7 +33,13 @@ document.addEventListener("alpine:init", () => {
     measuredAt: null,
 
     init() {
-      this.$watch("$store.health.revision", () => this.updateSensorValues());
+      this.$watch(
+        () => this.$store.settings.revision,
+        () => {
+          const sensingIntervalSec = this.$store.settings.getById("sys", "sensing_interval_sec");
+          this.$store.polling.register("sensorValues", () => this.updateSensorValues(), sensingIntervalSec.value);
+        },
+      );
     },
 
     async updateSensorValues() {
