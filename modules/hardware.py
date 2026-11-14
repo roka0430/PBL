@@ -15,8 +15,8 @@ from .dataclasses import Image
 
 class Pump:
     MOTOR_PIN = 26
-    PWM_FREQUENCY = 500  # TODO 適切な周波数とデューティ比に
-    DUTY_CYCLE = 0.6
+    PWM_FREQUENCY = 5000  # TODO 適切な周波数とデューティ比に
+    DUTY_CYCLE = 1.0
 
     def __init__(self):
         self._motor = PWMOutputDevice(
