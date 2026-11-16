@@ -576,7 +576,7 @@ document.addEventListener("alpine:init", () => {
       this.calibrating = true;
       this.calibrationStatus = "measuring";
 
-      const res = await fetch("/api/calibration/soil-moisture-dry", {
+      const res = await fetch("calibration/soil-moisture-dry", {
         method: "POST",
       });
 
@@ -649,6 +649,10 @@ document.addEventListener("alpine:init", () => {
       this.calibrating = false;
       this.value = result.value;
       this.calibrationStatus = "success";
+    },
+
+    async pumpFlowRateCalibrateStop() {
+      await fetch("/api/watering/stop", { method: "POST" });
     },
   }));
 
