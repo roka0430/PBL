@@ -62,7 +62,7 @@ DEFINITIONS = {
             "description": "給水時間に関係なく発生する給水量の誤差を補正します。給水量の算出に使用します。",
             "unit": "mL",
             "default": 0,
-            "min": 0,
+            "min": None,
             "max": None,
         },
         "high_temperature_threshold": {
