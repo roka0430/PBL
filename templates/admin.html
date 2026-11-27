@@ -485,7 +485,7 @@ MizuMori | Admin
                     <button @click="pumpFlowRateCalibrate()" :disabled="calibrating">10秒給水</button>
                   </template>
                   <template x-if="calibrating">
-                    <button @click="pumpFlowRateCalibrateStop()" :disabled="!calibrating">緊急停止</button>
+                    <button class="emergency" @click="pumpFlowRateCalibrateStop()" :disabled="!calibrating">緊急停止</button>
                   </template>
                 </div>
                 <div class="calibrate-popup__message" :class="calibrationStatus">
