@@ -56,6 +56,15 @@ DEFINITIONS = {
             "min": 1,
             "max": None,
         },
+        "pump_flow_offset_ml_sec": {
+            "type": "number",
+            "label": "給水量補正値",
+            "description": "給水時間に関係なく発生する給水量の誤差を補正します。給水量の算出に使用します。",
+            "unit": "mL",
+            "default": 0,
+            "min": 0,
+            "max": None,
+        },
         "high_temperature_threshold": {
             "type": "number",
             "label": "高温警告しきい値",

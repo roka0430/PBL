@@ -467,7 +467,7 @@ MizuMori | Admin
               <button class="success" :disabled="calibrating || !complete || !validation || saving" @click="save()">測定結果を保存</button>
             </div>
           </div>
-          <div class="calibrate-popup__body pump-flow-rate-calibrate" x-show="settingId === 'sys.pump_flow_rate_ml_sec'" x-data="calibrationPumpFlowRatePopup">
+          <div class="calibrate-popup__body pump-flow-rate-calibrate" x-show="settingId === 'sys.pump_flow_rate_ml_sec'" x-data="calibrationPumpFlowPopup">
             <div class="calibrate-popup__notice">
               <h3>測定時の注意点</h3>
               <ul>
@@ -572,7 +572,7 @@ MizuMori | Admin
             </div>
             <div class="calibrate-popup__actions">
               <button class="cancel" :disabled="calibrating" @click="if(!calibrating) $store.popup.close()">キャンセル</button>
-              <button class="success" :disabled="calibrating || !validation || saving" @click="save()">校正結果を保存</button>
+              <button class="success" :disabled="calibrating || !validation || saving" @click="saveCalibrationPumpFlow()">校正結果を保存</button>
             </div>
           </div>
         </div>

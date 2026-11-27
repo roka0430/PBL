@@ -307,7 +307,7 @@ document.addEventListener("alpine:init", () => {
       },
       {
         title: "ポンプ",
-        ids: ["pump_flow_rate_ml_sec"],
+        ids: ["pump_flow_rate_ml_sec", "pump_flow_offset_ml_sec"],
       },
     ],
 
@@ -653,7 +653,7 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  Alpine.data("calibrationPumpFlowRatePopup", () => ({
+  Alpine.data("calibrationPumpFlowPopup", () => ({
     s5v1: 0,
     s5v2: 0,
     s10v1: 0,
@@ -673,6 +673,23 @@ document.addEventListener("alpine:init", () => {
         () => this.$store.popup.revision,
         () => this.updatePopup(),
       );
+    },
+
+    async saveCalibrationPumpFlow() {
+      if (!this.validation) {
+        return;
+      }
+
+      this.saving = true;
+      const result1 = await this.$store.settings.update("sys", "pump_flow_rate_ml_sec", this.pumpFlowRate);
+      const result2 = await this.$store.settings.update("sys", "pump_flow_offset_ml_sec", this.pumpFlowOffset);
+
+      if (!result1.success || !result2.success) {
+        alert("設定値を変更できませんでした");
+      }
+
+      this.$store.popup.close();
+      this.saving = false;
     },
 
     get calibrationData() {
