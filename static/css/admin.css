@@ -949,6 +949,11 @@
   color: var(--color-error);
 }
 
+.calibrate-popup__label {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
 .calibrate-popup__value {
   display: flex;
   gap: 3px;
@@ -1006,4 +1011,9 @@
   background: var(--color-surface);
   border: solid 1px var(--color-border);
   border-radius: 3px;
+}
+
+.pump-flow-rate-calibrate__result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }

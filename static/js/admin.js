@@ -532,7 +532,6 @@ document.addEventListener("alpine:init", () => {
       }
 
       this.saving = true;
-
       const result = await this.$store.settings.update(this.group, this.id, Number(this.value));
 
       if (!result.success) {
@@ -621,10 +620,8 @@ document.addEventListener("alpine:init", () => {
       this.calibrationStatus = "success";
     },
 
-    async pumpFlowRateCalibrate() {
-      const DURATION_SEC = 10;
-
-      if (!confirm(`${DURATION_SEC}秒給水を開始しますか？`)) {
+    async pumpFlowRateCalibrate(durationSec) {
+      if (!confirm(`${durationSec}秒給水を開始しますか？`)) {
         return;
       }
 
@@ -635,7 +632,7 @@ document.addEventListener("alpine:init", () => {
       const res = await fetch("/api/calibration/pump-flow-rate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ duration_sec: DURATION_SEC }),
+        body: JSON.stringify({ duration_sec: durationSec }),
       });
 
       if (!res.ok) {
@@ -657,10 +654,12 @@ document.addEventListener("alpine:init", () => {
   }));
 
   Alpine.data("calibrationPumpFlowRatePopup", () => ({
-    v1: 0,
-    v2: 0,
-    v3: 0,
-    v4: 0,
+    s5v1: 0,
+    s5v2: 0,
+    s10v1: 0,
+    s10v2: 0,
+    s15v1: 0,
+    s15v2: 0,
 
     init() {
       this.$watch(
@@ -676,17 +675,53 @@ document.addEventListener("alpine:init", () => {
       );
     },
 
+    get calibrationData() {
+      return [
+        { time: 5, amount: Number(this.s5v1) },
+        { time: 5, amount: Number(this.s5v2) },
+        { time: 10, amount: Number(this.s10v1) },
+        { time: 10, amount: Number(this.s10v2) },
+        { time: 15, amount: Number(this.s15v1) },
+        { time: 15, amount: Number(this.s15v2) },
+      ];
+    },
+
+    get regression() {
+      const data = this.calibrationData;
+      const n = data.length;
+
+      const sumT = data.reduce((sum, d) => sum + d.time, 0);
+      const sumY = data.reduce((sum, d) => sum + d.amount, 0);
+      const sumTT = data.reduce((sum, d) => sum + d.time ** 2, 0);
+      const sumTY = data.reduce((sum, d) => sum + d.time * d.amount, 0);
+
+      const denominator = n * sumTT - sumT ** 2;
+
+      if (denominator === 0) {
+        return { rate: 0, offset: 0 };
+      }
+
+      const rate = (n * sumTY - sumT * sumY) / denominator;
+      const offset = (sumY - rate * sumT) / n;
+
+      return { rate, offset };
+    },
+
     get pumpFlowRate() {
-      const [v1, v2, v3, v4] = [this.v1, this.v2, this.v3, this.v4].map(Number);
-      const rate = (v1 + v2 + v3 + v4) / 40;
-      return Math.round(rate * 100) / 100;
+      return Math.round(this.regression.rate * 100) / 100;
+    },
+
+    get pumpFlowOffset() {
+      return Math.round(this.regression.offset * 100) / 100;
     },
 
     updatePopup() {
-      this.v1 = 0;
-      this.v2 = 0;
-      this.v3 = 0;
-      this.v4 = 0;
+      this.s5v1 = 0;
+      this.s5v2 = 0;
+      this.s10v1 = 0;
+      this.s10v2 = 0;
+      this.s15v1 = 0;
+      this.s15v2 = 0;
     },
   }));
 });
