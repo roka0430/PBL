@@ -884,9 +884,9 @@
 }
 
 .calibrate-popup__actions button.emergency {
-  background: var(--color-surface);
-  border: solid 1px var(--color-errors);
-  color: var(--color-text);
+  background: var(--color-error);
+  border: none;
+  color: var(--color-text-white);
 }
 
 .calibrate-popup__actions button:disabled {
