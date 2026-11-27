@@ -114,6 +114,10 @@
   transform: translateY(1px);
 }
 
+.login__submit-viewer:focus-visible {
+  text-decoration: underline;
+}
+
 .login__submit-admin {
   color: var(--color-text-muted);
   font-size: 0.8rem;
@@ -125,5 +129,9 @@
 
 .login__submit-admin:hover {
   color: var(--color-text);
+  text-decoration: underline;
+}
+
+.login__submit-admin:focus-visible {
   text-decoration: underline;
 }
