@@ -100,7 +100,7 @@ DEFINITIONS = {
             "description": "土壌水分量を確認し、給水の開始を判定する間隔を設定します。",
             "unit": "秒",
             "default": 60,
-            "min": 60,
+            "min": 0,
             "max": None,
         },
         "start_soil_moisture_percent": {
