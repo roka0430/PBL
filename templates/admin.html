@@ -467,12 +467,12 @@ MizuMori | Admin
               <button class="success" :disabled="calibrating || !complete || !validation || saving" @click="save()">測定結果を保存</button>
             </div>
           </div>
-          <div class="calibrate-popup__body pump-flow-rate-calibrate" x-show="settingId === 'sys.pump_flow_rate_ml_sec'" x-data="calibrationPumpFlowPopup">
+          <div class="calibrate-popup__body pump-flow-rate-calibrate" x-show="settingId === 'sys.pump_flow_rate_ml_sec'" x-data="calibrationPumpFlowRatePopup">
             <div class="calibrate-popup__notice">
               <h3>測定時の注意点</h3>
               <ul>
                 <li class="instruction">給水量を測定できる十分大きな容器を用意してください。</li>
-                <li class="instruction">5秒・10秒・15秒給水をそれぞれ2回ずつ測定してください。</li>
+                <li class="instruction">10秒給水を4回測定してください。</li>
                 <li class="warning">給水開始時に実行中の給水処理は停止されます。</li>
               </ul>
             </div>
@@ -480,18 +480,7 @@ MizuMori | Admin
               <h3>給水</h3>
               <div class="pump-flow-rate-calibrate__action">
                 <div class="calibrate-popup__actions">
-                  <template x-if="!calibrating">
-                    <button @click="pumpFlowRateCalibrate(5)" :disabled="calibrating">5秒給水</button>
-                  </template>
-                  <template x-if="!calibrating">
-                    <button @click="pumpFlowRateCalibrate(10)" :disabled="calibrating">10秒給水</button>
-                  </template>
-                  <template x-if="!calibrating">
-                    <button @click="pumpFlowRateCalibrate(15)" :disabled="calibrating">15秒給水</button>
-                  </template>
-                  <template x-if="calibrating">
-                    <button class="emergency" @click="pumpFlowRateCalibrateStop()" :disabled="!calibrating">緊急停止</button>
-                  </template>
+                  <button @click="pumpFlowRateCalibrate(10)" :disabled="calibrating">10秒給水</button>
                 </div>
                 <div class="calibrate-popup__message" :class="calibrationStatus">
                   <span>ポンプ：</span>
@@ -521,58 +510,38 @@ MizuMori | Admin
             </div>
             <div class="pump-flow-rate-calibrate__entry">
               <label>
-                <span>1回目の5秒給水量（mL）</span>
-                <input type="number" x-model="s5v1">
+                <span>1回目の給水量（mL）</span>
+                <input type="number" x-model="v1">
               </label>
               <label>
-                <span>2回目の5秒給水量（mL）</span>
-                <input type="number" x-model="s5v2">
-              </label>
-            </div>
-            <div class="pump-flow-rate-calibrate__entry">
-              <label>
-                <span>1回目の10秒給水量（mL）</span>
-                <input type="number" x-model="s10v1">
-              </label>
-              <label>
-                <span>2回目の10秒給水量（mL）</span>
-                <input type="number" x-model="s10v2">
+                <span>2回目の給水量（mL）</span>
+                <input type="number" x-model="v2">
               </label>
             </div>
             <div class="pump-flow-rate-calibrate__entry">
               <label>
-                <span>1回目の15秒給水量（mL）</span>
-                <input type="number" x-model="s15v1">
+                <span>3回目の給水量（mL）</span>
+                <input type="number" x-model="v3">
               </label>
               <label>
-                <span>2回目の15秒給水量（mL）</span>
-                <input type="number" x-model="s15v2">
+                <span>4回目の給水量（mL）</span>
+                <input type="number" x-model="v4">
               </label>
             </div>
             <div>
               <h3>校正結果</h3>
               <div class="calibrate-popup__result">
                 <div class="pump-flow-rate-calibrate__result">
-                  <div>
-                    <div class="calibrate-popup__label">ポンプ流量</div>
-                    <div class="calibrate-popup__value">
-                      <div x-text="pumpFlowRate"></div>
-                      <span class="unit" x-text="unit"></span>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="calibrate-popup__label">給水量補正値</div>
-                    <div class="calibrate-popup__value">
-                      <div x-text="pumpFlowOffset"></div>
-                      <span class="unit" x-text="unit"></span>
-                    </div>
+                  <div class="calibrate-popup__value">
+                    <div x-text="pumpFlowRate"></div>
+                    <span class="unit" x-text="unit"></span>
                   </div>
                 </div>
               </div>
             </div>
             <div class="calibrate-popup__actions">
               <button class="cancel" :disabled="calibrating" @click="if(!calibrating) $store.popup.close()">キャンセル</button>
-              <button class="success" :disabled="calibrating || !validation || saving" @click="saveCalibrationPumpFlow()">校正結果を保存</button>
+              <button class="success" :disabled="calibrating || !validation || saving" @click="save()">校正結果を保存</button>
             </div>
           </div>
         </div>

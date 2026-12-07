@@ -1012,8 +1012,3 @@
   border: solid 1px var(--color-border);
   border-radius: 3px;
 }
-
-.pump-flow-rate-calibrate__result {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
