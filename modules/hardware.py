@@ -36,8 +36,8 @@ class Pump:
 
 class Camera:
     CACHE_SECONDS = 10
-    IMAGE_WIDTH = 1280
-    IMAGE_HEIGHT = 720
+    IMAGE_WIDTH = 1920
+    IMAGE_HEIGHT = 1080
 
     def __init__(self):
         self._image: Image | None = None
