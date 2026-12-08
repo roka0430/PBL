@@ -15,26 +15,23 @@ class WateringDatabase:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     watered_at TEXT NOT NULL,
                     watering_type TEXT NOT NULL,
-                    amount_ml INTEGER NOT NULL
+                    amount_ml INTEGER NOT NULL,
+                    is_completed INTEGER NOT NULL DEFAULT 1
                 )
                 """)
 
     def add(self, success, watered_at, watering_type, amount_ml):
         watered_at_str = watered_at.isoformat(timespec="seconds")
 
-        print("成功" if success else "失敗", watered_at_str, watering_type, amount_ml)
-        # TODO printは消す
-
-        # with sqlite3.connect(DATABASE_PATH) as con:
-        #     con.execute(
-        #         """
-        #         INSERT INTO watering_history
-        #             (watered_at, watering_type, amount_ml)
-        #         VALUES (?, ?, ?)
-        #         """,
-        #         (watered_at_str, watering_type.value, amount_ml),
-        #     )
-        # TODO successをdbに保存する処理を追加する
+        with sqlite3.connect(DATABASE_PATH) as con:
+            con.execute(
+                """
+                INSERT INTO watering_history
+                    (watered_at, watering_type, amount_ml, is_completed)
+                VALUES (?, ?, ?, ?)
+                """,
+                (watered_at_str, watering_type.value, amount_ml, success),
+            )
 
     def get(self, before_id, after_id, limit) -> list[dict]:
         with sqlite3.connect(DATABASE_PATH) as con:
@@ -43,7 +40,7 @@ class WateringDatabase:
             if before_id is None and after_id is None:
                 rows = con.execute(
                     """
-                    SELECT id, watered_at, watering_type, amount_ml
+                    SELECT id, watered_at, watering_type, amount_ml, is_completed
                     FROM watering_history
                     ORDER BY id DESC
                     LIMIT ?
@@ -53,7 +50,7 @@ class WateringDatabase:
             elif before_id is not None:
                 rows = con.execute(
                     """
-                    SELECT id, watered_at, watering_type, amount_ml
+                    SELECT id, watered_at, watering_type, amount_ml, is_completed
                     FROM watering_history
                     WHERE id < ?
                     ORDER BY id DESC
@@ -64,7 +61,7 @@ class WateringDatabase:
             else:
                 rows = con.execute(
                     """
-                    SELECT id, watered_at, watering_type, amount_ml
+                    SELECT id, watered_at, watering_type, amount_ml, is_completed
                     FROM watering_history
                     WHERE id > ?
                     ORDER BY id ASC
@@ -79,6 +76,7 @@ class WateringDatabase:
                     "watered_at": row["watered_at"],
                     "watering_type": WateringType(row["watering_type"]),
                     "amount_ml": row["amount_ml"],
+                    "is_completed": row["is_completed"],
                 }
                 for row in rows
             ]
@@ -88,7 +86,7 @@ class WateringDatabase:
             con.row_factory = sqlite3.Row
 
             rows = con.execute("""
-                SELECT id, watered_at, watering_type, amount_ml
+                SELECT id, watered_at, watering_type, amount_ml, is_completed
                 FROM watering_history
                 ORDER BY watered_at DESC
                 """).fetchall()
@@ -99,6 +97,7 @@ class WateringDatabase:
                     "watered_at": row["watered_at"],
                     "watering_type": WateringType(row["watering_type"]),
                     "amount_ml": row["amount_ml"],
+                    "is_completed": row["is_completed"],
                 }
                 for row in rows
             ]
