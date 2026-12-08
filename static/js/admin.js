@@ -307,7 +307,7 @@ document.addEventListener("alpine:init", () => {
       },
       {
         title: "ポンプ",
-        ids: ["pump_flow_rate_ml_sec"],
+        ids: ["pump_flow_rate_ml_sec", "pump_duty_cycle_percent"],
       },
     ],
 

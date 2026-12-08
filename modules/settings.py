@@ -56,6 +56,15 @@ DEFINITIONS = {
             "min": 1,
             "max": None,
         },
+        "pump_duty_cycle_percent": {
+            "type": "number",
+            "label": "PWMデューティ比",
+            "description": "ポンプの駆動出力を調整します。値が大きいほどポンプの出力が高くなります。",
+            "unit": "%",
+            "default": 60,
+            "min": 0,
+            "max": 100,
+        },
         "high_temperature_threshold": {
             "type": "number",
             "label": "高温警告しきい値",

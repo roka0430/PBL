@@ -48,7 +48,7 @@ class SystemController:
         self.sensor_database = SensorDatabase()
 
         self.sensor_values = SensorValues()
-        self.pump = Pump()
+        self.pump = Pump(self.settings)
         self.camera = Camera()
         self.soil_moisture_sensor = SoilMoistureSensor()
         self.temperature_and_humidity_sensor = TemperatureAndHumiditySensor()

@@ -8,8 +8,12 @@ from .dataclasses import Image
 
 
 class Pump:
+    def __init__(self, settings):
+        self.settings = settings
+
     def start(self):
-        print("pump start")
+        duty_cycle_percent = self.settings.get("sys.pump_duty_cycle_percent")
+        print(f"pump start [duty={duty_cycle_percent / 100}]")
 
     def stop(self):
         print("pump stop")

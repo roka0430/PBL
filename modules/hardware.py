@@ -15,16 +15,18 @@ from .dataclasses import Image
 
 class Pump:
     MOTOR_PIN = 26
-    PWM_FREQUENCY = 5000  # TODO 適切な周波数とデューティ比に
-    DUTY_CYCLE = 0.6
+    PWM_FREQUENCY = 5000  # TODO 適切な周波数に
 
-    def __init__(self):
+    def __init__(self, settings):
+        self.settings = settings
+
         self._motor = PWMOutputDevice(
             self.MOTOR_PIN, frequency=self.PWM_FREQUENCY, initial_value=0
         )
 
     def start(self):
-        self._motor.value = self.DUTY_CYCLE
+        duty_cycle_percent = self.settings.get("sys.pump_duty_cycle_percent")
+        self._motor.value = duty_cycle_percent / 100
 
     def stop(self):
         self._motor.off()
