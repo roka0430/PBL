@@ -46,6 +46,7 @@ class SystemController:
 
         self.watering_database = WateringDatabase()
         self.sensor_database = SensorDatabase()
+        self.last_sensor_saved_at = self.sensor_database.get_last_measured_at()
 
         self.sensor_values = SensorValues()
         self.pump = Pump(self.settings)
@@ -468,18 +469,26 @@ class SystemController:
         )
 
     def _save_sensors(self):
-        measured_at = self.sensor_values.get_latest_measured_at()
-
-        max_age = timedelta(seconds=self.settings.get("sys.sensing_interval_sec") * 2)
-        if datetime.now() - measured_at >= max_age:
+        if not self.settings.get("sys.save_sensor_history"):
             return
 
-        # self.sensor_database.add(
-        #     measured_at=measured_at,
-        #     temperature=self.sensor_values.temperature.value,
-        #     humidity=self.sensor_values.humidity.value,
-        #     soil_moisture=self.sensor_values.soil_moisture.value,
-        # )
+        measured_at = self.sensor_values.get_latest_measured_at()
+        elapsed_since_last_save = (
+            measured_at - self.last_sensor_saved_at
+        ).total_seconds()
+
+        if (
+            self.last_sensor_saved_at is None
+            or elapsed_since_last_save
+            >= self.settings.get("sys.sensor_saving_interval_sec")
+        ):
+            self.last_sensor_saved_at = measured_at
+            self.sensor_database.add(
+                measured_at=measured_at,
+                temperature=self.sensor_values.temperature.value,
+                humidity=self.sensor_values.humidity.value,
+                soil_moisture=self.sensor_values.soil_moisture.value,
+            )
 
     # -------------------- 校正 --------------------
 
