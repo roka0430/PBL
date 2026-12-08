@@ -15,7 +15,7 @@ from .dataclasses import Image
 
 class Pump:
     MOTOR_PIN = 26
-    PWM_FREQUENCY = 5000  # TODO 適切な周波数に
+    PWM_FREQUENCY = 5000
 
     def __init__(self, settings):
         self.settings = settings
@@ -103,7 +103,7 @@ class SoilMoistureSensor:
         self._spi.mode = 0
 
     def read(self) -> int:
-        response = self._spi.xfer2([0x68, 0x00])  # TODO CH0でなければ修正
+        response = self._spi.xfer2([0x68, 0x00])
         return ((response[0] & 0x03) << 8) | response[1]
 
     def close(self):
