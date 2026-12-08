@@ -237,7 +237,6 @@ document.addEventListener("alpine:init", () => {
     },
 
     async startWatering() {
-      // TODO ポップアップで確認
       if (!confirm("給水しますか？")) {
         return;
       }
