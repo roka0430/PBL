@@ -260,7 +260,7 @@ document.addEventListener("alpine:init", () => {
         this.watchSystem();
       } else {
         console.log(result);
-        // TODO 失敗ならエラーメッセージをポップアップ表示
+        alert("給水に失敗しました。");
       }
     },
 
