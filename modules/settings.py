@@ -65,6 +65,15 @@ DEFINITIONS = {
             "min": 0,
             "max": 100,
         },
+        "camera_capture_interval_sec": {
+            "type": "number",
+            "label": "カメラ撮影間隔",
+            "description": "カメラで画像を撮影する間隔を設定します。",
+            "unit": "秒",
+            "default": 10,
+            "min": 1,
+            "max": None,
+        },
         "high_temperature_threshold": {
             "type": "number",
             "label": "高温警告しきい値",

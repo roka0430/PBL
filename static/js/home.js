@@ -5,7 +5,13 @@ document.addEventListener("alpine:init", () => {
     capturedAt: null,
 
     init() {
-      this.$store.polling.register("plantImage", () => this.updatePlantImage(), 10); // TODO 画像取得間隔の定数化
+      this.$watch(
+        () => this.$store.settings.revision,
+        () => {
+          const cameraCaptureIntervalSec = this.$store.settings.getById("sys", "camera_capture_interval_sec");
+          this.$store.polling.register("plantImage", () => this.updatePlantImage(), cameraCaptureIntervalSec.value);
+        },
+      );
     },
 
     async updatePlantImage() {
@@ -96,6 +102,8 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("systemStatus", () => ({}));
 
   Alpine.data("systemHistory", () => ({
+    WATERING_HISTORY_FETCH_INTERVAL_SEC: 10,
+
     WATERING_TYPE: {
       auto: "自動",
       manual: "手動",
@@ -122,8 +130,8 @@ document.addEventListener("alpine:init", () => {
             this.getNewWateringHistory();
           }
         },
-        10,
-      ); // TODO センサ―取得間隔を定数化
+        this.WATERING_HISTORY_FETCH_INTERVAL_SEC,
+      );
     },
 
     async getWateringHistory() {

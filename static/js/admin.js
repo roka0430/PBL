@@ -310,6 +310,10 @@ document.addEventListener("alpine:init", () => {
         title: "ポンプ",
         ids: ["pump_flow_rate_ml_sec", "pump_duty_cycle_percent"],
       },
+      {
+        title: "カメラ",
+        ids: ["camera_capture_interval_sec"],
+      },
     ],
 
     CALIBRATABLE_SETTINGS: ["soil_moisture_dry", "soil_moisture_wet", "pump_flow_rate_ml_sec"],

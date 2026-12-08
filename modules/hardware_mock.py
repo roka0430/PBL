@@ -23,9 +23,9 @@ class Pump:
 
 
 class Camera:
-    CACHE_SECONDS = 10
+    def __init__(self, settings):
+        self.settings = settings
 
-    def __init__(self):
         self._image: Image | None = None
         self._captured_at = 0.0
         self._lock = threading.Lock()
@@ -42,9 +42,11 @@ class Camera:
 
     def get_image(self) -> Image:
         with self._lock:
+            cache_seconds = self.settings.get("sys.camera_capture_interval_sec")
+
             if (
                 self._image is None
-                or time.monotonic() - self._captured_at >= self.CACHE_SECONDS
+                or time.monotonic() - self._captured_at >= cache_seconds
             ):
                 return self.capture_image()
             return self._image
