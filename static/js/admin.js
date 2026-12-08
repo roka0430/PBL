@@ -190,6 +190,8 @@ document.addEventListener("alpine:init", () => {
 
       if (this.enable) {
         await this.syncMode();
+      } else {
+        this.loadSettings();
       }
 
       setTimeout(() => {
