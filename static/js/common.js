@@ -25,6 +25,10 @@ document.addEventListener("alpine:init", () => {
     tasks: {},
 
     init() {
+      if (document.body.classList.contains("page-login")) {
+        return;
+      }
+
       this.startConnectionMonitoring();
     },
 
@@ -131,6 +135,10 @@ document.addEventListener("alpine:init", () => {
     loading: false,
 
     async init() {
+      if (document.body.classList.contains("page-login")) {
+        return;
+      }
+
       await this.loadSettings();
     },
 
