@@ -132,6 +132,7 @@ class SystemController:
     def close(self):
         self.pump.close()
         self.soil_moisture_sensor.close()
+        self.camera.close()
 
     #
 
@@ -181,6 +182,9 @@ class SystemController:
 
     def get_image(self) -> Image:
         return self.camera.get_image()
+
+    def mjpeg_frames(self):
+        return self.camera.mjpeg_frames()
 
     #
 

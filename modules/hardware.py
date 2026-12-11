@@ -43,76 +43,150 @@ class Camera:
     def __init__(self, settings):
         self.settings = settings
 
-        self._image: Image | None = None
-        self._captured_at = 0.0
-        self._lock = threading.Lock()
-        self._camera = None
+        self._condition = threading.Condition()
+        self._stop_event = threading.Event()
+        self._thread = None
+
+        self._frame = None  # 最新の生フレーム（フル解像度）
+        self._stream_jpeg = None  # ストリーム用にエンコード済みのJPEG
+        self._seq = 0  # フレーム番号
+        self._captured_at = None
+
+        self._snapshot_seq = -1
+        self._snapshot_jpeg = None
+
+    # --- 設定 -----------------------------------------------------------
+
+    def _stream_fps(self) -> float:
+        fps = self.settings.get("sys.camera_stream_fps")
+        return float(fps) if fps else 10.0
+
+    def _stream_size(self) -> tuple[int, int]:
+        width = self.settings.get("sys.camera_stream_width")
+        width = int(width) if width else 1280
+        return width, width * 9 // 16
+
+    def _jpeg_quality(self) -> int:
+        quality = self.settings.get("sys.camera_stream_jpeg_quality")
+        return int(quality) if quality else 80
+
+    # --- 撮影スレッド ---------------------------------------------------
 
     def _open(self):
         camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
-
         if not camera.isOpened():
-            raise RuntimeError("Failed to open USB camera")
-
+            return None
+        camera.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         camera.set(cv2.CAP_PROP_FRAME_WIDTH, self.IMAGE_WIDTH)
         camera.set(cv2.CAP_PROP_FRAME_HEIGHT, self.IMAGE_HEIGHT)
-
-        self._camera = camera
+        camera.set(cv2.CAP_PROP_FPS, 30)
         return camera
 
-    def _close(self):
-        if self._camera is not None:
-            self._camera.release()
-            self._camera = None
+    def _encode_stream(self, frame) -> bytes | None:
+        width, height = self._stream_size()
+        if frame.shape[1] != width:
+            frame = cv2.resize(frame, (width, height))
+        success, encoded = cv2.imencode(
+            ".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self._jpeg_quality()]
+        )
+        return encoded.tobytes() if success else None
 
-    def _read_frame(self):
-        camera = self._camera if self._camera is not None else self._open()
+    def _capture_loop(self):
+        camera = None
+        next_encode_at = 0.0
 
-        for _ in range(10):
+        while not self._stop_event.is_set():
+            if camera is None:
+                camera = self._open()
+                if camera is None:
+                    self._stop_event.wait(1.0)
+                    continue
+
             success, frame = camera.read()
             if not success:
-                raise RuntimeError("Failed to capture image")
+                camera.release()
+                camera = None
+                self._stop_event.wait(1.0)
+                continue
 
-        success, frame = camera.read()
-        if not success:
-            raise RuntimeError("Failed to capture image")
+            now = time.monotonic()
+            if now < next_encode_at:
+                continue  # バッファを流しながら、エンコードだけ間引く
+            next_encode_at = now + 1.0 / self._stream_fps()
 
-        return frame
+            jpeg = self._encode_stream(frame)
+            if jpeg is None:
+                continue
 
-    def capture_image(self) -> Image:
-        try:
-            frame = self._read_frame()
-        except RuntimeError:
-            self._close()
-            frame = self._read_frame()
+            with self._condition:
+                self._frame = frame
+                self._stream_jpeg = jpeg
+                self._seq += 1
+                self._captured_at = datetime.now()
+                self._condition.notify_all()
 
-        success, encoded = cv2.imencode(".jpg", frame)
-        if not success:
-            raise RuntimeError("Failed to encode image to JPEG")
+        if camera is not None:
+            camera.release()
 
-        image = Image(
-            data=encoded.tobytes(),
-            captured_at=datetime.now(),
-        )
+    def _ensure_thread(self):
+        if self._thread is None or not self._thread.is_alive():
+            self._stop_event.clear()
+            self._thread = threading.Thread(target=self._capture_loop, daemon=True)
+            self._thread.start()
 
-        self._image = image
-        self._captured_at = time.monotonic()
+    # --- 公開インターフェース -------------------------------------------
 
-        return image
+    def mjpeg_frames(self):
+        """multipart/x-mixed-replace 用のジェネレータ。視聴者ごとに1つ作る。"""
+        self._ensure_thread()
+        last_seq = 0
+
+        while not self._stop_event.is_set():
+            with self._condition:
+                self._condition.wait_for(
+                    lambda: self._seq > last_seq or self._stop_event.is_set(),
+                    timeout=5.0,
+                )
+                if self._seq == last_seq:
+                    continue
+                last_seq = self._seq
+                jpeg = self._stream_jpeg
+
+            yield (
+                b"--frame\r\n"
+                b"Content-Type: image/jpeg\r\n"
+                b"Content-Length: " + str(len(jpeg)).encode() + b"\r\n"
+                b"\r\n" + jpeg + b"\r\n"
+            )
 
     def get_image(self) -> Image:
-        with self._lock:
-            cache_seconds = self.settings.get("sys.camera_capture_interval_sec")
+        """最新フレームのフル解像度JPEG（従来の /api/image 互換）。"""
+        self._ensure_thread()
 
-            if (
-                self._image is None
-                or time.monotonic() - self._captured_at >= cache_seconds
-            ):
-                return self.capture_image()
-            return self._image
+        with self._condition:
+            self._condition.wait_for(lambda: self._frame is not None, timeout=5.0)
+            if self._frame is None:
+                raise RuntimeError("Failed to capture image")
+            if self._snapshot_seq != self._seq:
+                success, encoded = cv2.imencode(
+                    ".jpg", self._frame, [cv2.IMWRITE_JPEG_QUALITY, 93]
+                )
+                if not success:
+                    raise RuntimeError("Failed to encode image to JPEG")
+                self._snapshot_jpeg = encoded.tobytes()
+                self._snapshot_seq = self._seq
+            return Image(data=self._snapshot_jpeg, captured_at=self._captured_at)
+
+    def capture_image(self) -> Image:
+        return self.get_image()
 
     def close(self):
-        self._close()
+        self._stop_event.set()
+        with self._condition:
+            self._condition.notify_all()
+        if self._thread is not None:
+            self._thread.join(timeout=3.0)
+            self._thread = None
 
 
 class SoilMoistureSensor:

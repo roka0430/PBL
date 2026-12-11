@@ -270,6 +270,17 @@ def get_image():
     return response
 
 
+@app.get("/api/stream")
+@login_required
+def get_stream():
+    response = Response(
+        app.system.mjpeg_frames(),
+        mimetype="multipart/x-mixed-replace; boundary=frame",
+    )
+    response.headers["X-Accel-Buffering"] = "no"
+    return response
+
+
 @app.post("/api/watering")
 @admin_api_required
 def watering():
@@ -358,4 +369,4 @@ def post_calibrate_pump_flow_rate():
 
 def run_server(system, host, port):
     app.system = system
-    app.run(host=host, port=port, debug=False, use_reloader=False)
+    app.run(host=host, port=port, debug=False, use_reloader=False, threaded=True)

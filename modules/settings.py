@@ -107,6 +107,33 @@ DEFINITIONS = {
             "min": 1,
             "max": None,
         },
+        "camera_stream_fps": {
+            "type": "number",
+            "label": "動画フレームレート",
+            "description": "MJPEG動画送信のフレームレートを設定します。",
+            "unit": "fps",
+            "default": 10,
+            "min": 1,
+            "max": 30,
+        },
+        "camera_stream_width": {
+            "type": "number",
+            "label": "動画解像度（横）",
+            "description": "MJPEG動画送信の横解像度を設定します。縦は16:9で決まります。",
+            "unit": "px",
+            "default": 1280,
+            "min": 320,
+            "max": 1920,
+        },
+        "camera_stream_jpeg_quality": {
+            "type": "number",
+            "label": "動画画質",
+            "description": "MJPEG動画送信のJPEG品質を設定します。",
+            "unit": "",
+            "default": 80,
+            "min": 30,
+            "max": 95,
+        },
     },
     "thr": {
         "determination_interval_sec": {

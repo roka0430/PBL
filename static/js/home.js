@@ -30,7 +30,8 @@ document.addEventListener("alpine:init", () => {
       }
 
       this.imageUrl = URL.createObjectURL(this.imageBlob);
-      this.$refs.img.src = this.imageUrl;
+      // this.$refs.img.src = this.imageUrl;
+      this.$refs.img.src = "/api/stream";
 
       const capturedAtIso = res.headers.get("MizuMori-Captured-At");
 
@@ -39,12 +40,17 @@ document.addEventListener("alpine:init", () => {
       }
     },
 
-    saveImage() {
-      if (!this.imageBlob) {
-        return;
-      }
+    async saveImage() {
+      const res = await fetch("/api/image", { cache: "no-store" });
+      const blob = await res.blob();
+      this.capturedAt = new Date(res.headers.get("MizuMori-Captured-At"));
 
-      const url = URL.createObjectURL(this.imageBlob);
+      // if (!this.imageBlob) {
+      //   return;
+      // }
+
+      // const url = URL.createObjectURL(this.imageBlob);
+      const url = URL.createObjectURL(blob);
 
       const a = document.createElement("a");
       a.href = url;
