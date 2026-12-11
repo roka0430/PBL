@@ -310,7 +310,7 @@ document.addEventListener("alpine:init", () => {
       },
       {
         title: "カメラ",
-        ids: ["camera_capture_interval_sec"],
+        ids: ["camera_stream_fps", "camera_stream_width", "camera_stream_jpeg_quality"],
       },
     ],
 

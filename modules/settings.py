@@ -98,15 +98,6 @@ DEFINITIONS = {
             "min": 0,
             "max": 100,
         },
-        "camera_capture_interval_sec": {
-            "type": "number",
-            "label": "カメラ撮影間隔",
-            "description": "カメラで画像を撮影する間隔を設定します。",
-            "unit": "秒",
-            "default": 10,
-            "min": 1,
-            "max": None,
-        },
         "camera_stream_fps": {
             "type": "number",
             "label": "動画フレームレート",
