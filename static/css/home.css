@@ -66,14 +66,14 @@
 
 .plant-image__menu {
   display: flex;
-  justify-content: space-between;
+  justify-content: end;
 
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
 
-  padding-inline: 8px;
+  padding-inline: 10px;
   padding-bottom: 3px;
 
   font-size: 0.7rem;
@@ -86,13 +86,14 @@
 }
 
 .plant-image__menu .save-image svg {
+  opacity: 0.4;
   stroke: var(--color-text-muted);
   transition: stroke 0.15s ease;
   pointer-events: none;
 }
 
 .plant-image__menu .save-image:hover svg {
-  stroke: var(--color-text-white);
+  opacity: 1;
 }
 
 @media (max-width: 767px) {
