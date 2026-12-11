@@ -1,60 +1,28 @@
 document.addEventListener("alpine:init", () => {
   Alpine.data("plantImage", () => ({
-    imageUrl: null,
-    imageBlob: null,
-    capturedAt: null,
-
     init() {
-      this.$watch(
-        () => this.$store.settings.revision,
-        () => {
-          const cameraCaptureIntervalSec = this.$store.settings.getById("sys", "camera_capture_interval_sec");
-          this.$store.polling.register("plantImage", () => this.updatePlantImage(), cameraCaptureIntervalSec.value);
-        },
-      );
-    },
-
-    async updatePlantImage() {
-      const res = await fetch("/api/image", {
-        cache: "no-store",
-      });
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      this.imageBlob = await res.blob();
-
-      if (this.imageUrl) {
-        URL.revokeObjectURL(this.imageUrl);
-      }
-
-      this.imageUrl = URL.createObjectURL(this.imageBlob);
-      // this.$refs.img.src = this.imageUrl;
       this.$refs.img.src = "/api/stream";
-
-      const capturedAtIso = res.headers.get("MizuMori-Captured-At");
-
-      if (capturedAtIso) {
-        this.capturedAt = new Date(capturedAtIso);
-      }
     },
 
     async saveImage() {
       const res = await fetch("/api/image", { cache: "no-store" });
+
+      if (!res.ok) {
+        return;
+      }
+
       const blob = await res.blob();
-      this.capturedAt = new Date(res.headers.get("MizuMori-Captured-At"));
 
-      // if (!this.imageBlob) {
-      //   return;
-      // }
+      if (!blob) {
+        return;
+      }
 
-      // const url = URL.createObjectURL(this.imageBlob);
       const url = URL.createObjectURL(blob);
+      const capturedAt = new Date(res.headers.get("MizuMori-Captured-At"));
 
       const a = document.createElement("a");
       a.href = url;
-      a.download = `MizuMori_${this.formatDate(this.capturedAt, "YYYYMMDDHHmmss")}.jpg`;
+      a.download = `MizuMori_${this.formatDate(capturedAt, "YYYYMMDDHHmmss")}.jpg`;
       a.click();
       a.remove();
 
