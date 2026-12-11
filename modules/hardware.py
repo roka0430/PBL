@@ -46,42 +46,59 @@ class Camera:
         self._image: Image | None = None
         self._captured_at = 0.0
         self._lock = threading.Lock()
+        self._camera = None
 
-    def capture_image(self) -> Image:
+    def _open(self):
         camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
 
-        try:
-            if not camera.isOpened():
-                raise RuntimeError("Failed to open USB camera")
+        if not camera.isOpened():
+            raise RuntimeError("Failed to open USB camera")
 
-            camera.set(cv2.CAP_PROP_FRAME_WIDTH, self.IMAGE_WIDTH)
-            camera.set(cv2.CAP_PROP_FRAME_HEIGHT, self.IMAGE_HEIGHT)
+        camera.set(cv2.CAP_PROP_FRAME_WIDTH, self.IMAGE_WIDTH)
+        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, self.IMAGE_HEIGHT)
 
-            for _ in range(10):
-                success, frame = camera.read()
-                if not success:
-                    raise RuntimeError("Failed to capture image")
+        self._camera = camera
+        return camera
 
+    def _close(self):
+        if self._camera is not None:
+            self._camera.release()
+            self._camera = None
+
+    def _read_frame(self):
+        camera = self._camera if self._camera is not None else self._open()
+
+        for _ in range(10):
             success, frame = camera.read()
             if not success:
                 raise RuntimeError("Failed to capture image")
 
-            success, encoded = cv2.imencode(".jpg", frame)
-            if not success:
-                raise RuntimeError("Failed to encode image to JPEG")
+        success, frame = camera.read()
+        if not success:
+            raise RuntimeError("Failed to capture image")
 
-            image = Image(
-                data=encoded.tobytes(),
-                captured_at=datetime.now(),
-            )
+        return frame
 
-            self._image = image
-            self._captured_at = time.monotonic()
+    def capture_image(self) -> Image:
+        try:
+            frame = self._read_frame()
+        except RuntimeError:
+            self._close()
+            frame = self._read_frame()
 
-            return image
+        success, encoded = cv2.imencode(".jpg", frame)
+        if not success:
+            raise RuntimeError("Failed to encode image to JPEG")
 
-        finally:
-            camera.release()
+        image = Image(
+            data=encoded.tobytes(),
+            captured_at=datetime.now(),
+        )
+
+        self._image = image
+        self._captured_at = time.monotonic()
+
+        return image
 
     def get_image(self) -> Image:
         with self._lock:
@@ -93,6 +110,9 @@ class Camera:
             ):
                 return self.capture_image()
             return self._image
+
+    def close(self):
+        self._close()
 
 
 class SoilMoistureSensor:
