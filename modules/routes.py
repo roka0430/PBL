@@ -274,10 +274,11 @@ def get_image():
 @login_required
 def get_stream():
     response = Response(
-        app.system.mjpeg_frames(),
+        app.system.get_mjpeg_frames(),
         mimetype="multipart/x-mixed-replace; boundary=frame",
     )
     response.headers["X-Accel-Buffering"] = "no"
+
     return response
 
 

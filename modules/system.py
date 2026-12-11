@@ -183,8 +183,8 @@ class SystemController:
     def get_image(self) -> Image:
         return self.camera.get_image()
 
-    def mjpeg_frames(self):
-        return self.camera.mjpeg_frames()
+    def get_mjpeg_frames(self):
+        return self.camera.get_mjpeg_frames()
 
     #
 

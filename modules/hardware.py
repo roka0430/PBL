@@ -136,7 +136,7 @@ class Camera:
             self._thread = threading.Thread(target=self._capture_loop, daemon=True)
             self._thread.start()
 
-    def mjpeg_frames(self):
+    def get_mjpeg_frames(self):
         self._ensure_thread()
         last_seq = 0
 
