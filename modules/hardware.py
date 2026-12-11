@@ -1,7 +1,6 @@
 import time
 import threading
 from datetime import datetime
-from pathlib import Path
 
 import cv2
 
