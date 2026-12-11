@@ -26,30 +26,31 @@ class Camera:
     def __init__(self, settings):
         self.settings = settings
 
-        self._image: Image | None = None
-        self._captured_at = 0.0
-        self._lock = threading.Lock()
+        self._stop_event = threading.Event()
 
-    def capture_image(self) -> Image:
-        path = Path("demo/sample.jpg")  # TODO: ここに撮影処理を追加
-
-        image = Image(data=path.read_bytes(), captured_at=datetime.now())
-
-        self._image = image
-        self._captured_at = time.monotonic()
-
-        return image
+        sample_path = Path(__file__).resolve().parent.parent / "demo" / "sample.jpg"
+        self._sample_jpeg = sample_path.read_bytes()
 
     def get_image(self) -> Image:
-        with self._lock:
-            cache_seconds = self.settings.get("sys.camera_capture_interval_sec")
+        return Image(data=self._sample_jpeg, captured_at=datetime.now())
 
-            if (
-                self._image is None
-                or time.monotonic() - self._captured_at >= cache_seconds
-            ):
-                return self.capture_image()
-            return self._image
+    def get_mjpeg_frames(self):
+        jpeg = self._sample_jpeg
+        frame = (
+            b"--frame\r\n"
+            b"Content-Type: image/jpeg\r\n"
+            b"Content-Length: " + str(len(jpeg)).encode() + b"\r\n"
+            b"\r\n" + jpeg + b"\r\n"
+        )
+
+        while not self._stop_event.is_set():
+            yield frame
+            fps = self.settings.get("sys.camera_stream_fps") or 10
+            self._stop_event.wait(1.0 / fps)
+
+    def close(self):
+        self._stop_event.set()
+        print("camera close")
 
 
 class SoilMoistureSensor:
