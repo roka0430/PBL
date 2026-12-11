@@ -47,15 +47,13 @@ class Camera:
         self._stop_event = threading.Event()
         self._thread = None
 
-        self._frame = None  # 最新の生フレーム（フル解像度）
-        self._stream_jpeg = None  # ストリーム用にエンコード済みのJPEG
-        self._seq = 0  # フレーム番号
+        self._frame = None
+        self._stream_jpeg = None
+        self._seq = 0
         self._captured_at = None
 
         self._snapshot_seq = -1
         self._snapshot_jpeg = None
-
-    # --- 設定 -----------------------------------------------------------
 
     def _stream_fps(self) -> float:
         fps = self.settings.get("sys.camera_stream_fps")
@@ -70,25 +68,29 @@ class Camera:
         quality = self.settings.get("sys.camera_stream_jpeg_quality")
         return int(quality) if quality else 80
 
-    # --- 撮影スレッド ---------------------------------------------------
-
     def _open(self):
         camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
+
         if not camera.isOpened():
             return None
+
         camera.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         camera.set(cv2.CAP_PROP_FRAME_WIDTH, self.IMAGE_WIDTH)
         camera.set(cv2.CAP_PROP_FRAME_HEIGHT, self.IMAGE_HEIGHT)
         camera.set(cv2.CAP_PROP_FPS, 30)
+
         return camera
 
     def _encode_stream(self, frame) -> bytes | None:
         width, height = self._stream_size()
+
         if frame.shape[1] != width:
             frame = cv2.resize(frame, (width, height))
+
         success, encoded = cv2.imencode(
             ".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self._jpeg_quality()]
         )
+
         return encoded.tobytes() if success else None
 
     def _capture_loop(self):
@@ -111,7 +113,7 @@ class Camera:
 
             now = time.monotonic()
             if now < next_encode_at:
-                continue  # バッファを流しながら、エンコードだけ間引く
+                continue
             next_encode_at = now + 1.0 / self._stream_fps()
 
             jpeg = self._encode_stream(frame)
@@ -134,10 +136,7 @@ class Camera:
             self._thread = threading.Thread(target=self._capture_loop, daemon=True)
             self._thread.start()
 
-    # --- 公開インターフェース -------------------------------------------
-
     def mjpeg_frames(self):
-        """multipart/x-mixed-replace 用のジェネレータ。視聴者ごとに1つ作る。"""
         self._ensure_thread()
         last_seq = 0
 
@@ -160,30 +159,36 @@ class Camera:
             )
 
     def get_image(self) -> Image:
-        """最新フレームのフル解像度JPEG（従来の /api/image 互換）。"""
         self._ensure_thread()
 
         with self._condition:
             self._condition.wait_for(lambda: self._frame is not None, timeout=5.0)
+
             if self._frame is None:
                 raise RuntimeError("Failed to capture image")
+
             if self._snapshot_seq != self._seq:
                 success, encoded = cv2.imencode(
                     ".jpg", self._frame, [cv2.IMWRITE_JPEG_QUALITY, 93]
                 )
+
                 if not success:
                     raise RuntimeError("Failed to encode image to JPEG")
+
                 self._snapshot_jpeg = encoded.tobytes()
                 self._snapshot_seq = self._seq
+
             return Image(data=self._snapshot_jpeg, captured_at=self._captured_at)
 
-    def capture_image(self) -> Image:
-        return self.get_image()
+    # def capture_image(self) -> Image:
+    #     return self.get_image()
 
     def close(self):
         self._stop_event.set()
+
         with self._condition:
             self._condition.notify_all()
+
         if self._thread is not None:
             self._thread.join(timeout=3.0)
             self._thread = None
