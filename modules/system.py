@@ -66,7 +66,6 @@ class SystemController:
             "save_sensors": Task(
                 callback=self._save_sensors,
                 interval_key="sys.sensor_saving_interval_sec",
-                run_immediately=False,
             ),
             "threshold_control": Task(
                 callback=self._process_auto_watering,
@@ -124,7 +123,6 @@ class SystemController:
             else:
                 timeout = None
 
-            self._save_sensors()
             self.task_changed_event.wait(timeout)
 
     # -------------------- 外部 --------------------
@@ -483,18 +481,22 @@ class SystemController:
         if not self.settings.get("sys.save_sensor_history"):
             return
 
+        if not self.sensor_values.ready:
+            return
+
         measured_at = self.sensor_values.get_latest_measured_at()
 
-        if self.last_sensor_saved_at is None or (
-            measured_at - self.last_sensor_saved_at
-        ).total_seconds() >= self.settings.get("sys.sensor_saving_interval_sec"):
-            self.last_sensor_saved_at = measured_at
-            self.sensor_database.add(
-                measured_at=measured_at,
-                temperature=self.sensor_values.temperature.value,
-                humidity=self.sensor_values.humidity.value,
-                soil_moisture=self.sensor_values.soil_moisture.value,
-            )
+        if measured_at == self.last_sensor_saved_at:
+            return
+
+        self.sensor_database.add(
+            measured_at=measured_at,
+            temperature=self.sensor_values.temperature.value,
+            humidity=self.sensor_values.humidity.value,
+            soil_moisture=self.sensor_values.soil_moisture.value,
+        )
+
+        self.last_sensor_saved_at = measured_at
 
     # -------------------- 高温低温警報 --------------------
 
