@@ -184,6 +184,17 @@ class SystemController:
     def get_sensor_values(self) -> SensorValues:
         return self.sensor_values
 
+    def get_temperature_alert(self):
+        alert_type = self._temp_alert_type
+        notified = self._temp_alert_notified
+        since = self._temp_alert_since
+
+        return {
+            "alerting": alert_type is not None and notified,
+            "type": alert_type,
+            "since": since.isoformat() if since else None,
+        }
+
     def get_image(self) -> Image:
         return self.camera.get_image()
 

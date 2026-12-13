@@ -259,6 +259,12 @@ def get_sensor_values():
     return values.to_dict()
 
 
+@app.get("/api/temperature-alert")
+@login_required
+def get_temperature_alert():
+    return app.system.get_temperature_alert()
+
+
 @app.get("/api/image")
 @login_required
 def get_image():
