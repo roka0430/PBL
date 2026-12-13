@@ -1,5 +1,6 @@
 import json
 import copy
+import threading
 
 from .paths import SETTINGS_PATH
 
@@ -209,6 +210,7 @@ DEFINITIONS = {
 
 class Settings:
     def __init__(self):
+        self._lock = threading.RLock()
         self._settings = copy.deepcopy(DEFINITIONS)
 
         settings = self._load()
@@ -231,13 +233,14 @@ class Settings:
                 definition["value"] = definition["default"]
 
     def get_settings(self):
-        return {
-            group: {
-                setting_id: definition["value"]
-                for setting_id, definition in settings.items()
+        with self._lock:
+            return {
+                group: {
+                    setting_id: definition["value"]
+                    for setting_id, definition in settings.items()
+                }
+                for group, settings in self._settings.items()
             }
-            for group, settings in self._settings.items()
-        }
 
     def get_definitions(self):
         return self._settings
@@ -249,11 +252,12 @@ class Settings:
         if not isinstance(value, int) and not isinstance(value, float):
             return False, None
 
-        if not self._set(key, value):
-            return False, None
+        with self._lock:
+            if not self._set(key, value):
+                return False, None
 
-        self._save()
-        return True, self._get(key)
+            self._save()
+            return True, self._get(key)
 
     def _load(self):
         with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
