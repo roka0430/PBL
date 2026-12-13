@@ -2,8 +2,6 @@ from datetime import datetime
 from dataclasses import dataclass, fields, field
 from collections.abc import Callable
 
-from .enums import TemperatureStatus
-
 
 @dataclass
 class Task:
@@ -24,6 +22,9 @@ class SensorValue:
             "value": self.value,
             "measured_at": self.measured_at.isoformat(),
         }
+
+    def to_tuple(self) -> tuple[float, datetime]:
+        return (self.value, self.measured_at)
 
 
 @dataclass
@@ -64,53 +65,3 @@ class SensorValues:
 class Image:
     data: bytes
     captured_at: datetime
-
-
-@dataclass
-class TemperatureState:
-    status: TemperatureStatus = TemperatureStatus.NORMAL
-    detected_at: datetime | None = None
-    notified_at: datetime | None = None
-    peak_temperature: float | None = None
-
-    def update(self, temperature, measured_at, high_threshold, low_threshold):
-        if temperature is None:
-            return
-
-        if temperature >= high_threshold:
-            new_status = TemperatureStatus.HIGH
-        elif temperature <= low_threshold:
-            new_status = TemperatureStatus.LOW
-        else:
-            new_status = TemperatureStatus.NORMAL
-
-        if new_status is self.status:
-            if self.status is TemperatureStatus.HIGH:
-                self.peak_temperature = max(self.peak_temperature, temperature)
-            elif self.status is TemperatureStatus.LOW:
-                self.peak_temperature = min(self.peak_temperature, temperature)
-            return
-
-        if new_status is TemperatureStatus.NORMAL:
-            self.status = TemperatureStatus.NORMAL
-            self.detected_at = None
-            self.notified_at = None
-            self.peak_temperature = None
-            return
-
-        self.status = new_status
-        self.detected_at = measured_at
-        self.notified_at = None
-        self.peak_temperature = temperature
-        return
-
-    def alarm_due(self, after):
-        return (
-            self.status is not TemperatureStatus.NORMAL
-            and self.notified_at is None
-            and self.detected_at is not None
-            and datetime.now() - self.detected_at >= after
-        )
-
-    def mark_notified(self, notified_at):
-        self.notified_at = notified_at

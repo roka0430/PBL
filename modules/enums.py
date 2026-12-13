@@ -28,9 +28,3 @@ class WateringResult(Enum):
 class WateringType(Enum):
     AUTO = "auto"  # 自動給水
     MANUAL = "manual"  # 手動給水
-
-
-class TemperatureStatus(Enum):
-    NORMAL = "normal"
-    HIGH = "high"  # 高温
-    LOW = "low"  # 低温

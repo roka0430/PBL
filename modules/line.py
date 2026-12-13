@@ -34,6 +34,13 @@ class LineMessage:
         if not text or not text.strip():
             return False
 
+        # TODO mockここから
+        print("[LINE ここから]")
+        print(text)
+        print("[LINE ここまで]")
+        return True
+        # TODO ここまで
+
         try:
             with ApiClient(self.configuration) as api_client:
                 api = MessagingApi(api_client)

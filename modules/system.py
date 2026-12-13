@@ -4,7 +4,7 @@ import threading
 from datetime import datetime, timedelta
 
 from .enums import SystemStatus, AutoWateringMode, WateringResult, WateringType
-from .dataclasses import Task, SensorValue, SensorValues, Image, TemperatureState
+from .dataclasses import Task, SensorValue, SensorValues, Image
 from .settings import Settings
 from .database import WateringDatabase, SensorDatabase
 from .line import LineMessage
@@ -56,7 +56,9 @@ class SystemController:
         self.temperature_and_humidity_sensor = TemperatureAndHumiditySensor()
 
         self.line_message = LineMessage()
-        self.temperature_state = TemperatureState()
+        self._temp_alert_type = None
+        self._temp_alert_since = None
+        self._temp_alert_notified = False
 
         self._tasks = {
             "sensors": Task(
@@ -502,6 +504,65 @@ class SystemController:
 
     def _monitor_temperature(self):
         sensor_value = self.sensor_values.temperature
+
+        if sensor_value is None or sensor_value.value is None:
+            return
+
+        temperature, now = sensor_value.to_tuple()
+
+        high = self.settings.get("sys.high_temperature_threshold")
+        low = self.settings.get("sys.low_temperature_threshold")
+
+        if temperature >= high:
+            alert_type = "high"
+        elif temperature <= low:
+            alert_type = "low"
+        elif self._temp_alert_type == "high" and temperature >= high - 1:
+            alert_type = "high"
+        elif self._temp_alert_type == "low" and temperature <= low + 1:
+            alert_type = "low"
+        else:
+            alert_type = None
+
+        if alert_type != self._temp_alert_type:
+            if alert_type is None and self._temp_alert_notified:
+                print("気温は正常範囲に戻りました")
+
+            self._temp_alert_type = alert_type
+            self._temp_alert_since = now if alert_type else None
+            self._temp_alert_notified = False
+            return
+
+        if alert_type is None or self._temp_alert_notified:
+            return
+
+        alert_delay_sec = 10
+        alert_delay = timedelta(seconds=alert_delay_sec)
+        # TODO 警告を出すまでの時間を設定値に
+
+        if now - self._temp_alert_since < alert_delay:
+            return
+
+        label = "高温" if alert_type == "high" else "低温"
+        threshold = high if alert_type == "high" else low
+
+        text = (
+            f"⚠️ {label}警報\n"
+            f"現在の気温: {temperature:.1f}℃（しきい値 {threshold:g}℃）\n"
+            f"{alert_delay_sec // 60}分以上続いています。植物の様子を確認してください。"
+        )
+
+        if self._send_temperature_alert(text):
+            self._temp_alert_notified = True
+        else:
+            self._temp_alert_since = now
+
+    def _send_temperature_alert(self, text):
+        try:
+            return self.line_message.send(text)
+        except Exception as e:
+            print(f"LINE送信に失敗しました: {e}")
+            return False
 
     # -------------------- 校正 --------------------
 
