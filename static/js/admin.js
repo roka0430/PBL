@@ -291,25 +291,17 @@ document.addEventListener("alpine:init", () => {
 
     SETTINGS_GROUPS: [
       {
-        title: "システム",
+        title: "温度警報",
         ids: [
-          "startup_waiting_sec",
+          "high_temperature_threshold",
+          "low_temperature_threshold",
+          "temperature_alert_delay_sec",
           "temperature_alert_to_line",
-          "save_watering_history",
-          "save_sensor_history",
-          "sensor_saving_interval_sec",
         ],
       },
       {
         title: "センサ",
-        ids: [
-          "sensing_interval_sec",
-          "temperature_alert_delay_sec",
-          "high_temperature_threshold",
-          "low_temperature_threshold",
-          "soil_moisture_dry",
-          "soil_moisture_wet",
-        ],
+        ids: ["sensing_interval_sec", "soil_moisture_dry", "soil_moisture_wet"],
       },
       {
         title: "ポンプ",
@@ -317,7 +309,11 @@ document.addEventListener("alpine:init", () => {
       },
       {
         title: "カメラ",
-        ids: ["camera_stream_fps", "camera_stream_width", "camera_stream_jpeg_quality"],
+        ids: ["camera_stream_width", "camera_stream_fps", "camera_stream_jpeg_quality"],
+      },
+      {
+        title: "システム",
+        ids: ["save_sensor_history", "sensor_saving_interval_sec", "save_watering_history", "startup_waiting_sec"],
       },
     ],
 
