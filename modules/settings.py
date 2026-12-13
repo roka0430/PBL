@@ -170,6 +170,15 @@ DEFINITIONS = {
             "min": 0,
             "max": 100,
         },
+        "amount_ml": {
+            "type": "number",
+            "label": "給水量",
+            "description": "給水終了しきい値を上回るまで繰り返す給水の、1回あたりの水量を設定します。",
+            "unit": "mL",
+            "default": 25,
+            "min": 10,
+            "max": None,
+        },
     },
     "fix": {
         "determination_interval_sec": {

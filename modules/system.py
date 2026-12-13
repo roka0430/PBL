@@ -405,7 +405,8 @@ class SystemController:
 
         try:
             while not self.watering_stop_event.is_set():
-                amount_ml = 50
+                amount_ml = self.settings.get("thr.amount_ml")
+
                 self._watering(amount_ml)
                 total_amount_ml += amount_ml
 
