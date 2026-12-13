@@ -28,7 +28,7 @@ elif hardware_mode == "mock":
 
 
 MIN_WATER_AMOUNT_ML = 10  # 1回給水量下限
-MAX_WATER_AMOUNT_ML = 1000  # 1回給水量上限 # TODO 量を減らす
+MAX_WATER_AMOUNT_ML = 500  # 1回給水量上限
 
 MIN_WATERING_INTERVAL_SEC = 10  # 給水間隔制限
 
@@ -415,7 +415,10 @@ class SystemController:
 
                 self._check_soil_moisture()
 
-                if self._is_soil_wet("thr.stop_soil_moisture_percent"):
+                if (
+                    self._is_soil_wet("thr.stop_soil_moisture_percent")
+                    or total_amount_ml > MAX_WATER_AMOUNT_ML
+                ):
                     break
         finally:
             with self._status_lock:
