@@ -547,9 +547,8 @@ class SystemController:
         if alert_type is None or self._temp_alert_notified:
             return
 
-        alert_delay_sec = 10
+        alert_delay_sec = self.settings.get("sys.temperature_alert_delay_sec")
         alert_delay = timedelta(seconds=alert_delay_sec)
-        # TODO 警告を出すまでの時間を設定値に
 
         if now - self._temp_alert_since < alert_delay:
             return
@@ -569,6 +568,10 @@ class SystemController:
             self._temp_alert_since = now
 
     def _send_temperature_alert(self, text):
+        if not self.settings.get("sys.temperature_alert_to_line"):
+            print(f"temperature alert: {self._temp_alert_type}")
+            return True
+
         try:
             return self.line_message.send(text)
         except Exception as e:

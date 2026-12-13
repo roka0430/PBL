@@ -292,12 +292,19 @@ document.addEventListener("alpine:init", () => {
     SETTINGS_GROUPS: [
       {
         title: "システム",
-        ids: ["startup_waiting_sec", "save_watering_history", "save_sensor_history", "sensor_saving_interval_sec"],
+        ids: [
+          "startup_waiting_sec",
+          "temperature_alert_to_line",
+          "save_watering_history",
+          "save_sensor_history",
+          "sensor_saving_interval_sec",
+        ],
       },
       {
         title: "センサ",
         ids: [
           "sensing_interval_sec",
+          "temperature_alert_delay_sec",
           "high_temperature_threshold",
           "low_temperature_threshold",
           "soil_moisture_dry",

@@ -15,6 +15,12 @@ DEFINITIONS = {
             "min": 0,
             "max": None,
         },
+        "temperature_alert_to_line": {
+            "type": "boolean",
+            "label": "温度警報のLINE送信",
+            "description": "高温・低温警報をLINEに送信するかどうかを設定します。",
+            "default": False,
+        },
         "save_watering_history": {
             "type": "boolean",
             "label": "水やり履歴の保存",
@@ -43,6 +49,15 @@ DEFINITIONS = {
             "unit": "秒",
             "default": 10,
             "min": 1,
+            "max": None,
+        },
+        "temperature_alert_delay_sec": {
+            "type": "number",
+            "label": "温度警報までの遅延時間",
+            "description": "気温が警告しきい値を超えてから、警報を出すまでの時間を設定します。",
+            "unit": "秒",
+            "default": 600,
+            "min": 60,
             "max": None,
         },
         "high_temperature_threshold": {
