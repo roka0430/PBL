@@ -45,6 +45,8 @@ class Camera:
         self._condition = threading.Condition()
         self._stop_event = threading.Event()
         self._thread = None
+        self._thread_lock = threading.Lock()
+        self._closed = False
 
         self._frame = None
         self._stream_jpeg = None
@@ -130,10 +132,15 @@ class Camera:
             camera.release()
 
     def _ensure_thread(self):
-        if self._thread is None or not self._thread.is_alive():
-            self._stop_event.clear()
-            self._thread = threading.Thread(target=self._capture_loop, daemon=True)
-            self._thread.start()
+        with self._thread_lock:
+            if self._closed:
+                return
+            if self._thread is None or not self._thread.is_alive():
+                self._stop_event.clear()
+                self._thread = threading.Thread(
+                    target=self._capture_loop, daemon=True
+                )
+                self._thread.start()
 
     def get_mjpeg_frames(self):
         self._ensure_thread()
@@ -183,14 +190,18 @@ class Camera:
     #     return self.get_image()
 
     def close(self):
+        with self._thread_lock:
+            self._closed = True
+            thread = self._thread
+            self._thread = None
+
         self._stop_event.set()
 
         with self._condition:
             self._condition.notify_all()
 
-        if self._thread is not None:
-            self._thread.join(timeout=3.0)
-            self._thread = None
+        if thread is not None:
+            thread.join(timeout=3.0)
 
 
 class SoilMoistureSensor:
