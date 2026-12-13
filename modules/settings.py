@@ -66,7 +66,7 @@ DEFINITIONS = {
             "description": "気温がこの値以上になると、高温警告を行います。",
             "unit": "℃",
             "default": 40,
-            "min": -40,
+            "min": 20,
             "max": 80,
         },
         "low_temperature_threshold": {
@@ -76,7 +76,7 @@ DEFINITIONS = {
             "unit": "℃",
             "default": 0,
             "min": -40,
-            "max": 80,
+            "max": 15,
         },
         "soil_moisture_dry": {
             "type": "number",
