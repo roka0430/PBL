@@ -4,9 +4,10 @@ import threading
 from datetime import datetime, timedelta
 
 from .enums import SystemStatus, AutoWateringMode, WateringResult, WateringType
-from .dataclasses import Task, SensorValue, SensorValues, Image
+from .dataclasses import Task, SensorValue, SensorValues, Image, TemperatureState
 from .settings import Settings
 from .database import WateringDatabase, SensorDatabase
+from .line import LineMessage
 
 hardware_mode = os.environ["HARDWARE_MODE"]
 
@@ -53,6 +54,9 @@ class SystemController:
         self.camera = Camera(self.settings)
         self.soil_moisture_sensor = SoilMoistureSensor()
         self.temperature_and_humidity_sensor = TemperatureAndHumiditySensor()
+
+        self.line_message = LineMessage()
+        self.temperature_state = TemperatureState()
 
         self._tasks = {
             "sensors": Task(
@@ -434,13 +438,14 @@ class SystemController:
                 amount_ml=amount_ml,
             )
 
-    # -------------------- センサ処理 --------------------
+    # -------------------- センシング --------------------
 
     def _check_sensors(self):
         with self._status_lock:
             if self.status == SystemStatus.IDLE:
                 self._check_soil_moisture()
         self._check_temperature_and_humidity()
+        self._monitor_temperature()
 
     def _check_soil_moisture(self):
         soil_moisture_raw = self.soil_moisture_sensor.read()
@@ -472,6 +477,8 @@ class SystemController:
             value=humidity, measured_at=measured_at
         )
 
+    #
+
     def _save_sensors(self):
         if not self.settings.get("sys.save_sensor_history"):
             return
@@ -488,6 +495,11 @@ class SystemController:
                 humidity=self.sensor_values.humidity.value,
                 soil_moisture=self.sensor_values.soil_moisture.value,
             )
+
+    # -------------------- 高温低温警報 --------------------
+
+    def _monitor_temperature(self):
+        sensor_value = self.sensor_values.temperature
 
     # -------------------- 校正 --------------------
 
