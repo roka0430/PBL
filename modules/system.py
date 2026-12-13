@@ -477,15 +477,10 @@ class SystemController:
             return
 
         measured_at = self.sensor_values.get_latest_measured_at()
-        elapsed_since_last_save = (
-            measured_at - self.last_sensor_saved_at
-        ).total_seconds()
 
-        if (
-            self.last_sensor_saved_at is None
-            or elapsed_since_last_save
-            >= self.settings.get("sys.sensor_saving_interval_sec")
-        ):
+        if self.last_sensor_saved_at is None or (
+            measured_at - self.last_sensor_saved_at
+        ).total_seconds() >= self.settings.get("sys.sensor_saving_interval_sec"):
             self.last_sensor_saved_at = measured_at
             self.sensor_database.add(
                 measured_at=measured_at,
