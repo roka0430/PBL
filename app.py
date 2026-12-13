@@ -12,6 +12,7 @@ from modules.system import SystemController
 
 logging.getLogger("werkzeug").setLevel(logging.WARNING)
 
+# TODO 本番はリバースプロキシ用HOSTにする
 # HOST = "127.0.0.1" # リバースプロキシ
 HOST = "0.0.0.0"  # 全て
 PORT = 5000
