@@ -3,3 +3,4 @@ Flask-Login==0.6.3
 python-dotenv==1.2.3
 zeroconf==0.151.5
 opencv-python==5.0.0.93
+line-bot-sdk==3.28.0
