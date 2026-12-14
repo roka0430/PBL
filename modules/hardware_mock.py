@@ -4,7 +4,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from .dataclasses import Image
+from .data_modules import Image
 
 
 class Pump:

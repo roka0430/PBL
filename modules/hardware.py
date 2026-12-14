@@ -9,7 +9,7 @@ import adafruit_ahtx0
 import spidev
 from gpiozero import PWMOutputDevice
 
-from .dataclasses import Image
+from .data_modules import Image
 
 
 class Pump:
@@ -137,9 +137,7 @@ class Camera:
                 return
             if self._thread is None or not self._thread.is_alive():
                 self._stop_event.clear()
-                self._thread = threading.Thread(
-                    target=self._capture_loop, daemon=True
-                )
+                self._thread = threading.Thread(target=self._capture_loop, daemon=True)
                 self._thread.start()
 
     def get_mjpeg_frames(self):

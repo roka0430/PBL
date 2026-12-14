@@ -4,7 +4,7 @@ import threading
 from datetime import datetime, timedelta
 
 from .enums import SystemStatus, AutoWateringMode, WateringResult, WateringType
-from .dataclasses import Task, SensorValue, SensorValues, Image
+from .data_modules import Task, SensorValue, SensorValues, Image
 from .settings import Settings
 from .database import WateringDatabase, SensorDatabase
 from .line import LineMessage
