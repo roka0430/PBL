@@ -1,4 +1,5 @@
 import os
+import urllib3
 
 from linebot.v3.messaging import (
     ApiClient,
@@ -8,6 +9,8 @@ from linebot.v3.messaging import (
     TextMessage,
 )
 from linebot.v3.messaging.exceptions import ApiException
+
+PROXY = "http://po.cc.ibaraki-ct.ac.jp:3128"
 
 
 class LineMessage:
@@ -43,7 +46,9 @@ class LineMessage:
 
         try:
             with ApiClient(self.configuration) as api_client:
+                api_client.rest_client.pool_manager = urllib3.ProxyManager(PROXY)
                 api = MessagingApi(api_client)
+
                 api.push_message(
                     PushMessageRequest(
                         to=self.user_id,
