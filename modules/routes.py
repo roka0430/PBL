@@ -257,7 +257,10 @@ def get_sensor_history():
 def get_sensor_values():
     values = app.system.get_sensor_values()
     values_dict = values.to_dict()
-    values_dict["temperature"]["alert"] = app.system.get_temperature_alert()
+
+    if values_dict["temperature"] is not None:
+        values_dict["temperature"]["alert"] = app.system.get_temperature_alert()
+
     return values_dict
 
 
