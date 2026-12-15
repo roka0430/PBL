@@ -44,6 +44,9 @@
   --color-error: #dc2626;
   --color-info: #3b82e8;
 
+  --color-temperature-high: #dc2626;
+  --color-temperature-low: #3b82e8;
+
   --site-sidebar-width: 300px;
   --site-header-height: 60px;
 }
@@ -72,6 +75,9 @@
   --color-warning: #f59e0b;
   --color-error: #ef4444;
   --color-info: #3b82f6;
+
+  --color-temperature-high: #ef4444;
+  --color-temperature-low: #3b82f6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -99,6 +105,9 @@
     --color-warning: #f59e0b;
     --color-error: #ef4444;
     --color-info: #3b82f6;
+
+    --color-temperature-high: #ef4444;
+    --color-temperature-low: #3b82f6;
   }
 }
 

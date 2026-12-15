@@ -154,13 +154,13 @@
 }
 
 .sensors__card--temperature.alerting.high {
-  box-shadow: inset 0 0 1px 2px var(--color-error);
-  background: rgb(from var(--color-error) r g b / 0.1);
+  box-shadow: inset 0 0 1px 2px var(--color-temperature-high);
+  background: rgb(from var(--color-temperature-high) r g b / 0.1);
 }
 
 .sensors__card--temperature.alerting.low {
-  box-shadow: inset 0 0 1px 2px var(--color-info);
-  background: rgb(from var(--color-info) r g b / 0.1);
+  box-shadow: inset 0 0 1px 2px var(--color-temperature-low);
+  background: rgb(from var(--color-temperature-low) r g b / 0.1);
 }
 
 .sensors__card--temperature.high .sensors__label,
@@ -172,12 +172,12 @@
 
 .sensors__card--temperature.alerting.high .sensors__label,
 .sensors__card--temperature.alerting.high .sensors__value {
-  color: var(--color-error);
+  color: var(--color-temperature-high);
 }
 
 .sensors__card--temperature.alerting.low .sensors__label,
 .sensors__card--temperature.alerting.low .sensors__value {
-  color: var(--color-info);
+  color: var(--color-temperature-low);
 }
 
 /* emergency-stop */
