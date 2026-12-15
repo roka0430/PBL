@@ -70,6 +70,8 @@ document.addEventListener("alpine:init", () => {
       this.soilMoisture = sensorValues.soil_moisture.value.toFixed(1);
       this.temperature = sensorValues.temperature.value.toFixed(1);
       this.humidity = sensorValues.humidity.value.toFixed(1);
+
+      this.$store.temperatureAlert.updateTemperatureAlert(sensorValues.temperature.alert);
     },
   }));
 

@@ -80,8 +80,14 @@ MizuMori
             <span class="unit">%</span>
           </span>
         </div>
-        <div class="sensor-card">
-          <span class="sensor-type">温度</span>
+        <div
+          class="sensor-card sensor-card--temperature"
+          :class="{
+            'alerting': $store.temperatureAlert.alerting,
+            'high': $store.temperatureAlert.detected === 'high',
+            'low': $store.temperatureAlert.detected === 'low'
+          }">
+          <span class="sensor-type" x-text="$store.temperatureAlert.message">温度</span>
           <span class="sensor-value">
             <span x-text="temperature ?? '--'"></span>
             <span class="unit">℃</span>

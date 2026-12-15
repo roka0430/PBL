@@ -64,4 +64,4 @@ class SoilMoistureSensor:
 
 class TemperatureAndHumiditySensor:
     def read(self) -> tuple[float, float]:
-        return random.randint(0, 300) / 10, random.randint(0, 1000) / 10  # 温度, 湿度
+        return random.randint(0, 400) / 10, random.randint(0, 1000) / 10  # 温度, 湿度

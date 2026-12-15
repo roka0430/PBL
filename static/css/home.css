@@ -403,6 +403,43 @@ input:checked + .system-info__header .history-list-opener svg {
   font-size: 0.7em;
 }
 
+.sensor-card--temperature {
+  transition: all 0.15s;
+}
+
+.sensor-card--temperature.high,
+.sensor-card--temperature.low {
+  box-shadow: inset 0 0 1px 2px var(--color-warning);
+  background: rgb(from var(--color-warning) r g b / 0.1);
+}
+
+.sensor-card--temperature.alerting.high {
+  box-shadow: inset 0 0 1px 2px var(--color-temperature-high);
+  background: rgb(from var(--color-temperature-high) r g b / 0.1);
+}
+
+.sensor-card--temperature.alerting.low {
+  box-shadow: inset 0 0 1px 2px var(--color-temperature-low);
+  background: rgb(from var(--color-temperature-low) r g b / 0.1);
+}
+
+.sensor-card--temperature.high .sensor-type,
+.sensor-card--temperature.low .sensor-type,
+.sensor-card--temperature.high .sensor-value,
+.sensor-card--temperature.low .sensor-value {
+  color: var(--color-warning);
+}
+
+.sensor-card--temperature.alerting.high .sensor-type,
+.sensor-card--temperature.alerting.high .sensor-value {
+  color: var(--color-temperature-high);
+}
+
+.sensor-card--temperature.alerting.low .sensor-type,
+.sensor-card--temperature.alerting.low .sensor-value {
+  color: var(--color-temperature-low);
+}
+
 @media (max-width: 767px) {
   .sensor-values {
     grid-column: 1 / 2;
