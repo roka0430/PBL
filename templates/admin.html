@@ -44,11 +44,11 @@ MizuMori | Admin
         <div
           class="sensors__card sensors__card--temperature"
           :class="{
-            'alerting': tempAlert.alerting,
-            'high': tempAlert.detected === 'high',
-            'low': tempAlert.detected === 'low'
+            'alerting': $store.temperatureAlert.alerting,
+            'high': $store.temperatureAlert.detected === 'high',
+            'low': $store.temperatureAlert.detected === 'low'
           }">
-          <div class="sensors__label" x-text="tempAlert.message"></div>
+          <div class="sensors__label" x-text="$store.temperatureAlert.message"></div>
           <div class="sensors__value">
             <span class="value" x-text="temperature ?? '--'">50.0</span>
             <span class="unit">℃</span>

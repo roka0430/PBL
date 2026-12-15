@@ -239,6 +239,31 @@ document.addEventListener("alpine:init", () => {
     },
   });
 
+  Alpine.store("temperatureAlert", {
+    alerting: false,
+    detected: null,
+    message: "温度",
+
+    updateTemperatureAlert(tempAlert) {
+      this.alerting = tempAlert.alerting;
+      this.detected = tempAlert.type;
+
+      if (this.detected === null) {
+        this.message = "温度";
+      } else {
+        const status = this.detected == "high" ? "高温" : "低温";
+        const detectedMs = Date.parse(tempAlert.since);
+        const elapsedSec = (Date.now() - detectedMs) / 1000;
+
+        if (elapsedSec <= 60) {
+          this.message = `${status} - ${Math.floor(elapsedSec)}秒経過`;
+        } else {
+          this.message = `${status} - ${Math.floor(elapsedSec / 60)}分経過`;
+        }
+      }
+    },
+  });
+
   Alpine.data("body", () => ({
     formatDateObject(date, format) {
       const values = {
