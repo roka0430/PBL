@@ -76,7 +76,7 @@ document.addEventListener("alpine:init", () => {
 
         existing.callback = callback;
         existing.intervalSec = intervalSec;
-        existing.timerId = setInterval(() => this.execute(existing), intervalSec);
+        existing.timerId = setInterval(() => this.execute(existing), intervalSec * 1000);
 
         return;
       }
