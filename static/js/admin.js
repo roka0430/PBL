@@ -32,6 +32,12 @@ document.addEventListener("alpine:init", () => {
     humidity: null,
     measuredAt: null,
 
+    tempAlert: {
+      alerting: false,
+      detected: null,
+      message: "温度",
+    },
+
     init() {
       this.$watch(
         () => this.$store.settings.revision,
@@ -67,6 +73,27 @@ document.addEventListener("alpine:init", () => {
       this.soilMoistureRaw = sensorValues.soil_moisture_raw.value.toFixed(0);
       this.temperature = sensorValues.temperature.value.toFixed(1);
       this.humidity = sensorValues.humidity.value.toFixed(1);
+
+      this.updateTemperatureAlert(sensorValues.temperature.alert);
+    },
+
+    updateTemperatureAlert(tempAlert) {
+      this.tempAlert.alerting = tempAlert.alerting;
+      this.tempAlert.detected = tempAlert.type;
+
+      if (this.tempAlert.detected === null) {
+        this.tempAlert.message = "温度";
+      } else {
+        const status = this.tempAlert.detected == "high" ? "高温" : "低温";
+        const detectedMs = Date.parse(tempAlert.since);
+        const elapsedSec = (Date.now() - detectedMs) / 1000;
+
+        if (elapsedSec <= 60) {
+          this.tempAlert.message = `${status} - ${Math.floor(elapsedSec)}秒経過`;
+        } else {
+          this.tempAlert.message = `${status} - ${Math.floor(elapsedSec / 60)}分経過`;
+        }
+      }
     },
   }));
 

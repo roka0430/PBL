@@ -143,6 +143,43 @@
   font-size: 0.8em;
 }
 
+.sensors__card--temperature {
+  transition: all 0.15s;
+}
+
+.sensors__card--temperature.high,
+.sensors__card--temperature.low {
+  box-shadow: inset 0 0 1px 2px var(--color-warning);
+  background: rgb(from var(--color-warning) r g b / 0.1);
+}
+
+.sensors__card--temperature.alerting.high {
+  box-shadow: inset 0 0 1px 2px var(--color-error);
+  background: rgb(from var(--color-error) r g b / 0.1);
+}
+
+.sensors__card--temperature.alerting.low {
+  box-shadow: inset 0 0 1px 2px var(--color-info);
+  background: rgb(from var(--color-info) r g b / 0.1);
+}
+
+.sensors__card--temperature.high .sensors__label,
+.sensors__card--temperature.low .sensors__label,
+.sensors__card--temperature.high .sensors__value,
+.sensors__card--temperature.low .sensors__value {
+  color: var(--color-warning);
+}
+
+.sensors__card--temperature.alerting.high .sensors__label,
+.sensors__card--temperature.alerting.high .sensors__value {
+  color: var(--color-error);
+}
+
+.sensors__card--temperature.alerting.low .sensors__label,
+.sensors__card--temperature.alerting.low .sensors__value {
+  color: var(--color-info);
+}
+
 /* emergency-stop */
 
 .emergency-stop__button {

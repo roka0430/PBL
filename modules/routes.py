@@ -256,7 +256,9 @@ def get_sensor_history():
 @login_required
 def get_sensor_values():
     values = app.system.get_sensor_values()
-    return values.to_dict()
+    values_dict = values.to_dict()
+    values_dict["temperature"]["alert"] = app.system.get_temperature_alert()
+    return values_dict
 
 
 @app.get("/api/temperature-alert")

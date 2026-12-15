@@ -57,7 +57,7 @@ DEFINITIONS = {
             "description": "気温が警告しきい値を超えてから、警報を出すまでの時間を設定します。",
             "unit": "秒",
             "default": 600,
-            "min": 60,
+            "min": 5,  # TODO 60に直す
             "max": None,
         },
         "high_temperature_threshold": {
