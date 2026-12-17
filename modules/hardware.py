@@ -38,6 +38,7 @@ class Pump:
 class Camera:
     IMAGE_WIDTH = 1920
     IMAGE_HEIGHT = 1080
+    STREAM_FRAME_TIMEOUT_SEC = 10.0
 
     def __init__(self, settings):
         self.settings = settings
@@ -143,17 +144,24 @@ class Camera:
     def get_mjpeg_frames(self):
         self._ensure_thread()
         last_seq = 0
+        last_frame_at = time.monotonic()
 
         while not self._stop_event.is_set():
             with self._condition:
                 self._condition.wait_for(
                     lambda: self._seq > last_seq or self._stop_event.is_set(),
-                    timeout=5.0,
+                    timeout=1.0,
                 )
                 if self._seq == last_seq:
+                    if (
+                        time.monotonic() - last_frame_at
+                        >= self.STREAM_FRAME_TIMEOUT_SEC
+                    ):
+                        return
                     continue
                 last_seq = self._seq
                 jpeg = self._stream_jpeg
+                last_frame_at = time.monotonic()
 
             yield (
                 b"--frame\r\n"
