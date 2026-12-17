@@ -410,7 +410,9 @@ class SystemController:
                 self._watering(amount_ml)
                 total_amount_ml += amount_ml
 
-                if self.watering_stop_event.wait(2):
+                if self.watering_stop_event.wait(
+                    self.settings.get("thr.soak_wait_sec")
+                ):
                     break
 
                 self._check_soil_moisture()

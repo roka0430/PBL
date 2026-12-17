@@ -179,6 +179,15 @@ DEFINITIONS = {
             "min": 10,
             "max": None,
         },
+        "soak_wait_sec": {
+            "type": "number",
+            "label": "浸透待ち時間",
+            "description": "1回の給水後、水が土に浸み込むのを待ってから土壌水分量を再確認するまでの時間を設定します。",
+            "unit": "秒",
+            "default": 2,
+            "min": 0,
+            "max": None,
+        },
     },
     "fix": {
         "determination_interval_sec": {
