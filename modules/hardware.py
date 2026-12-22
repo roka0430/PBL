@@ -38,7 +38,7 @@ class Pump:
 class Camera:
     IMAGE_WIDTH = 1920
     IMAGE_HEIGHT = 1080
-    STREAM_FRAME_TIMEOUT_SEC = 10.0
+    STREAM_FRAME_TIMEOUT_SEC = 3.0
 
     def __init__(self, settings):
         self.settings = settings
