@@ -53,7 +53,11 @@ class SensorValues:
         return result
 
     def get_latest_measured_at(self) -> datetime | None:
-        values = [value for value in vars(self).values() if value is not None]
+        values = [
+            value
+            for value in (self.soil_moisture, self.temperature, self.humidity)
+            if value is not None
+        ]
 
         if not values:
             return None

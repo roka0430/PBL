@@ -94,7 +94,7 @@ class Camera:
 class SoilMoistureSensor:
     def read(self) -> int:
         # TODO: MCP3002から取得
-        return random.randint(0, 1023)
+        return random.randint(300, 800)
 
     def close(self):
         print("soil moisture sensor close")

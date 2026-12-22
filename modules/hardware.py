@@ -224,19 +224,49 @@ class SoilMoistureSensor:
 
 class TemperatureAndHumiditySensor:
     def __init__(self):
+        self._i2c = None
         self._sensor = None
         self._error = None
 
         try:
-            self._sensor = adafruit_ahtx0.AHTx0(board.I2C())
+            self._connect()
         except Exception as e:
             self._error = e
 
-    def read(self) -> tuple[float, float]:
-        if self._sensor is None:
-            raise RuntimeError("温湿度センサを利用できません") from self._error
+    def _connect(self):
+        i2c = board.I2C()
 
-        temperature = self._sensor.temperature
-        humidity = self._sensor.relative_humidity
+        try:
+            sensor = adafruit_ahtx0.AHTx0(i2c)
+        except Exception:
+            i2c.deinit()
+            raise
+
+        self._i2c = i2c
+        self._sensor = sensor
+        self._error = None
+
+    def _disconnect(self):
+        self._sensor = None
+
+        if self._i2c is not None:
+            self._i2c.deinit()
+            self._i2c = None
+
+    def read(self) -> tuple[float, float]:
+        # 起動時に未接続だった場合や、抜き差し後の復旧を次の読み取りで試す
+        if self._sensor is None:
+            try:
+                self._connect()
+            except Exception as e:
+                self._error = e
+                raise RuntimeError("温湿度センサを利用できません") from e
+
+        try:
+            temperature = self._sensor.temperature
+            humidity = self._sensor.relative_humidity
+        except Exception:
+            self._disconnect()
+            raise
 
         return temperature, humidity

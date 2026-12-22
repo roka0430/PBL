@@ -32,6 +32,10 @@ MAX_WATER_AMOUNT_ML = 500  # 1回給水量上限
 
 MIN_WATERING_INTERVAL_SEC = 10  # 給水間隔制限
 
+# 校正した乾燥時・湿潤時の生値の範囲から、これ以上外れた生値は
+# センサ切断・短絡などによる異常値として扱う（MCP3002は10bit: 0〜1023）
+SOIL_MOISTURE_RAW_VALID_MARGIN = 150
+
 
 class SystemController:
     def __init__(self):
@@ -54,6 +58,9 @@ class SystemController:
         self.camera = Camera(self.settings)
         self.soil_moisture_sensor = SoilMoistureSensor()
         self.temperature_and_humidity_sensor = TemperatureAndHumiditySensor()
+
+        self._soil_moisture_failed = False
+        self._temperature_humidity_failed = False
 
         self.line_message = LineMessage()
         self._temp_alert_type = None
@@ -332,6 +339,10 @@ class SystemController:
 
     def _get_valid_soil_moisture(self) -> float | None:
         soil_moisture = self.sensor_values.soil_moisture
+
+        if soil_moisture is None:
+            return None
+
         max_age = timedelta(seconds=self.settings.get("sys.sensing_interval_sec") * 2)
 
         if datetime.now() - soil_moisture.measured_at > max_age:
@@ -417,10 +428,10 @@ class SystemController:
 
                 self._check_soil_moisture()
 
-                if (
-                    self._is_soil_wet("thr.stop_soil_moisture_percent")
-                    or total_amount_ml > MAX_WATER_AMOUNT_ML
-                ):
+                is_wet = self._is_soil_wet("thr.stop_soil_moisture_percent")
+
+                # 湿った場合だけでなく、センサ異常（None）の場合も給水を止める
+                if is_wet is not False or total_amount_ml > MAX_WATER_AMOUNT_ML:
                     break
         finally:
             with self._status_lock:
@@ -465,25 +476,71 @@ class SystemController:
         self._monitor_temperature()
 
     def _check_soil_moisture(self):
-        soil_moisture_raw = self.soil_moisture_sensor.read()
+        try:
+            soil_moisture_raw = self.soil_moisture_sensor.read()
+        except Exception as e:
+            self.sensor_values.soil_moisture = None
+            self.sensor_values.soil_moisture_raw = None
+
+            if not self._soil_moisture_failed:
+                print(f"土壌水分センサの読み取りに失敗しました: {e}")
+                self._soil_moisture_failed = True
+
+            return
+
+        measured_at = datetime.now()
+
+        # 生値は異常時も残し、管理画面で切断時の値を確認できるようにする
+        self.sensor_values.soil_moisture_raw = SensorValue(
+            value=soil_moisture_raw, measured_at=measured_at
+        )
 
         dry = self.settings.get("sys.soil_moisture_dry")
         wet = self.settings.get("sys.soil_moisture_wet")
+        valid_min = min(dry, wet) - SOIL_MOISTURE_RAW_VALID_MARGIN
+        valid_max = max(dry, wet) + SOIL_MOISTURE_RAW_VALID_MARGIN
+
+        if dry == wet or not valid_min <= soil_moisture_raw <= valid_max:
+            self.sensor_values.soil_moisture = None
+
+            if not self._soil_moisture_failed:
+                print(
+                    "土壌水分センサの値が異常です: "
+                    f"raw={soil_moisture_raw}, "
+                    f"正常範囲={valid_min}〜{valid_max}（切断の可能性）"
+                )
+                self._soil_moisture_failed = True
+
+            return
+
+        if self._soil_moisture_failed:
+            print("土壌水分センサが復旧しました")
+            self._soil_moisture_failed = False
+
         soil_moisture = (soil_moisture_raw - dry) / (wet - dry) * 100
         soil_moisture = max(0.0, min(100.0, soil_moisture))
-
-        measured_at = datetime.now()
 
         self.sensor_values.soil_moisture = SensorValue(
             value=soil_moisture, measured_at=measured_at
         )
 
-        self.sensor_values.soil_moisture_raw = SensorValue(
-            value=soil_moisture_raw, measured_at=measured_at
-        )
-
     def _check_temperature_and_humidity(self):
-        temperature, humidity = self.temperature_and_humidity_sensor.read()
+        try:
+            temperature, humidity = self.temperature_and_humidity_sensor.read()
+        except Exception as e:
+            self.sensor_values.temperature = None
+            self.sensor_values.humidity = None
+
+            if not self._temperature_humidity_failed:
+                print(f"温湿度センサの読み取りに失敗しました: {e}")
+                self._temperature_humidity_failed = True
+
+            return
+
+        if self._temperature_humidity_failed:
+            print("温湿度センサが復旧しました")
+            self._temperature_humidity_failed = False
+
         measured_at = datetime.now()
 
         self.sensor_values.temperature = SensorValue(
@@ -500,19 +557,29 @@ class SystemController:
         if not self.settings.get("sys.save_sensor_history"):
             return
 
-        if not self.sensor_values.ready:
-            return
-
         measured_at = self.sensor_values.get_latest_measured_at()
 
-        if measured_at == self.last_sensor_saved_at:
+        if measured_at is None or measured_at == self.last_sensor_saved_at:
             return
 
+        # 一部のセンサが異常でも、取得できた値は保存し、異常な項目はNULLにする
         self.sensor_database.add(
             measured_at=measured_at,
-            temperature=self.sensor_values.temperature.value,
-            humidity=self.sensor_values.humidity.value,
-            soil_moisture=self.sensor_values.soil_moisture.value,
+            temperature=(
+                self.sensor_values.temperature.value
+                if self.sensor_values.temperature is not None
+                else None
+            ),
+            humidity=(
+                self.sensor_values.humidity.value
+                if self.sensor_values.humidity is not None
+                else None
+            ),
+            soil_moisture=(
+                self.sensor_values.soil_moisture.value
+                if self.sensor_values.soil_moisture is not None
+                else None
+            ),
         )
 
         self.last_sensor_saved_at = measured_at
@@ -522,7 +589,11 @@ class SystemController:
     def _monitor_temperature(self):
         sensor_value = self.sensor_values.temperature
 
-        if sensor_value is None or sensor_value.value is None:
+        if sensor_value is None:
+            # 古い警報状態を現在の警報として表示し続けない
+            self._temp_alert_type = None
+            self._temp_alert_since = None
+            self._temp_alert_notified = False
             return
 
         temperature, now = sensor_value.to_tuple()
@@ -607,6 +678,14 @@ class SystemController:
             values = []
             for i in range(5):
                 self._check_soil_moisture()
+
+                if self.sensor_values.soil_moisture is None:
+                    raw = self.sensor_values.soil_moisture_raw
+                    raise RuntimeError(
+                        "土壌水分センサの値が異常なため校正できません"
+                        f"（raw={raw.value if raw is not None else None}）"
+                    )
+
                 values.append(self.sensor_values.soil_moisture_raw.value)
 
                 if i < 4:

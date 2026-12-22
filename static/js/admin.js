@@ -53,22 +53,37 @@ document.addEventListener("alpine:init", () => {
 
       const sensorValues = await res.json();
 
-      if (!sensorValues.ready) {
-        console.log("Sensors are not ready yet.");
-        return;
-      }
+      const measuredAts = [
+        sensorValues.soil_moisture,
+        sensorValues.temperature,
+        sensorValues.humidity,
+      ]
+        .filter(Boolean)
+        .map((value) => value.measured_at);
+      this.measuredAt = measuredAts.length
+        ? new Date(Math.min(...measuredAts.map((date) => new Date(date).getTime())))
+        : null;
 
-      const measuredAts = Object.values(sensorValues)
-        .map((value) => value.measured_at)
-        .filter(Boolean);
-      this.measuredAt = new Date(Math.min(...measuredAts.map((date) => new Date(date).getTime())));
+      this.soilMoisture = sensorValues.soil_moisture
+        ? sensorValues.soil_moisture.value.toFixed(1)
+        : null;
+      this.soilMoistureRaw = sensorValues.soil_moisture_raw
+        ? sensorValues.soil_moisture_raw.value.toFixed(0)
+        : null;
+      this.temperature = sensorValues.temperature
+        ? sensorValues.temperature.value.toFixed(1)
+        : null;
+      this.humidity = sensorValues.humidity
+        ? sensorValues.humidity.value.toFixed(1)
+        : null;
 
-      this.soilMoisture = sensorValues.soil_moisture.value.toFixed(1);
-      this.soilMoistureRaw = sensorValues.soil_moisture_raw.value.toFixed(0);
-      this.temperature = sensorValues.temperature.value.toFixed(1);
-      this.humidity = sensorValues.humidity.value.toFixed(1);
-
-      this.$store.temperatureAlert.updateTemperatureAlert(sensorValues.temperature.alert);
+      this.$store.temperatureAlert.updateTemperatureAlert(
+        sensorValues.temperature?.alert ?? {
+          alerting: false,
+          type: null,
+          since: null,
+        },
+      );
     },
   }));
 
