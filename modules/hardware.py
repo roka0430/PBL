@@ -192,9 +192,6 @@ class Camera:
 
             return Image(data=self._snapshot_jpeg, captured_at=self._captured_at)
 
-    # def capture_image(self) -> Image:
-    #     return self.get_image()
-
     def close(self):
         with self._thread_lock:
             self._closed = True
