@@ -9,7 +9,6 @@ MizuMori | Admin
 {% endblock %}
 
 {% block content %}
-{% include "components/auth-cover.html" %}
 {% include "components/navigation.html" %}
 
 <div class="admin">
@@ -267,7 +266,7 @@ MizuMori | Admin
       </div>
     </section>
   </div>
-  <div class="popups" x-show="$store.popup.opened">
+  <div class="popups" x-show="$store.popup.opened" x-cloak>
     <div class="popups__contents">
       <div class="popups__content setting-popup" x-show="$store.popup.id === 'edit-number'" x-data="numberSettingsPopup" @click.outside="$store.popup.close()">
         <div class="popups__header setting-popup__header">
