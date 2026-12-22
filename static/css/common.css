@@ -148,6 +148,10 @@ a {
   text-decoration: none;
 }
 
+[x-cloak] {
+  display: none !important;
+}
+
 /*  */
 
 .auth-cover {
