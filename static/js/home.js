@@ -75,7 +75,40 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  Alpine.data("systemStatus", () => ({}));
+  Alpine.data("systemStatus", () => ({
+    MESSAGE_MAP: {
+      off: "待機中",
+      threshold_control: "閾値制御",
+      fixed_amount: "一定量給水",
+      scheduled: "スケジュール",
+    },
+
+    mode: null,
+    message: "",
+
+    init() {
+      const pollingIntervalSec = 10;
+      this.$store.polling.register("systemStatus", () => this.updateSystemStatus(), pollingIntervalSec);
+    },
+
+    async updateSystemStatus() {
+      const res = await fetch("/api/auto-watering-mode");
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      this.mode = json?.mode ?? null;
+
+      if (this.mode in this.MESSAGE_MAP) {
+        this.message = this.MESSAGE_MAP[this.mode];
+        return;
+      }
+
+      this.message = "";
+    },
+  }));
 
   Alpine.data("systemHistory", () => ({
     WATERING_HISTORY_FETCH_INTERVAL_SEC: 10,

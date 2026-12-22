@@ -33,7 +33,10 @@ MizuMori
         <div class="system-info__header">
           <div class="system-info__title">自動給水</div>
         </div>
-        <div class="system-info__status-value">稼働中</div>
+        <div
+          class="system-info__status-value"
+          :class="{ 'off': mode === 'off' }" ,
+          x-text="message"></div>
       </div>
       <div class="system-info__card system-info__history" x-data="systemHistory">
         <input class="hide" type="checkbox" id="historyOpener">
